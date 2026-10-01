@@ -18,7 +18,7 @@ import "../../js/common.js";
 
 import fs from "fs";
 
-import ju from "../../../libs/jodb-user";
+import viewerJodb from "./viewer-db";
 import jd from "../../../libs/jodb-data";
 import setting from "../../../libs/setting";
 import utils from "../../../libs/utils";
@@ -33,7 +33,7 @@ import listCtrl from "./list-ctrl";
 import attachCtrl from "./attach-ctrl";
 
 
-const viewerJodb = ju("viewer", [], { key: "img" });
+// viewerJodb 来自 ./viewer-db: 页面级共用实例(避免每次 ju("viewer") 整份重读 viewer.json)
 const tagsJodb = jd("tags");
 const systemJodb = jd("system");
 

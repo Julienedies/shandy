@@ -19,7 +19,7 @@ import $ from "jquery";
 //import debugMenu from "debug-menu";
 
 import userJo from "../../../libs/jsono-user";
-import ju from "../../../libs/jodb-user";
+import viewerJodb from "./viewer-db";
 import jd from "../../../libs/jodb-data";
 import setting from "../../../libs/setting";
 import utils from "../../../libs/utils";
@@ -40,7 +40,7 @@ import attachCtrl from "./attach-ctrl";
 // 交易记录json
 // const tradeArr = userJo('SEL', []).get();
 
-const viewerJodb = ju("viewer", [], { key: "img" });
+// viewerJodb 来自 ./viewer-db: 页面级共用实例(避免每次 ju("viewer") 整份重读 viewer.json)
 const tagsJodb = jd("tags");
 const systemJodb = jd("system");
 

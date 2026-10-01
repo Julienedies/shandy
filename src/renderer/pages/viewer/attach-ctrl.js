@@ -9,12 +9,7 @@ import $ from 'jquery'
 import utils from '../../../libs/utils'
 import brick from '@julienedies/brick'
 import path from 'path'
-import ju from '../../../libs/jodb-user'
-
-function getViewerDb () {
-    return ju('viewer', [], {key: 'img'});
-}
-
+import viewerJodb from './viewer-db'   // 页面级共用实例: 不再每次 ju('viewer') 新建并整份重读 viewer.json
 
 
 export default function (scope) {
@@ -61,7 +56,7 @@ export default function (scope) {
             utils.copy(imgObj.f, distPath)
                 .then(() => {
                     $.icMessage(`${ imgObj.f } \r\n已经拷贝到 =>\r\n ${ distPath }.`);
-                    let viewerJodb = getViewerDb();
+                    // viewerJodb 是页面级共用实例(见 ./viewer-db), 与页面渲染用的是同一份内存数据
                     let result = viewerJodb.get2(imgFullPath, 'img');
                     if(typeof result === 'object'){
                         result.img = distPath;
@@ -88,7 +83,6 @@ export default function (scope) {
         let trashPath = path.normalize(`${ dirOfImg }/C/${ fileName }`);
         utils.move(imgObj.f, trashPath)
             .then(() => {
-                let viewerJodb = getViewerDb();
                 viewerJodb.remove(imgObj.f, 'img');
                 $.icMessage('ok!');
             })
