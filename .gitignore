@@ -41,6 +41,12 @@ cert/
 ls.js
 _test/
 
+#数据文件原子写入过程中产生的备份/临时/损坏副本
+*.bak
+.*.tmp
+*.corrupt.*
+*.bak.tmp
+
 # 标记win分支的占位符文件
 win_pla.txt
 
