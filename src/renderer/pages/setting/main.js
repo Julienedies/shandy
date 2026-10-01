@@ -30,12 +30,12 @@ brick.reg('mainCtrl', function (scope) {
 
     this.onSelectRandomBgImgDirDone = (paths) => {
         let randomBgImgDir = paths[0]
-        randomBgImgDir && setting.refresh().merge('warn', {randomBgImgDir}).save();
+        randomBgImgDir && setting.refresh().merge('warn', {randomBgImgDir});   // merge 内部已自动落盘
     };
 
     this.setIcViewerInterval = function (e) {
         let v = $('#icViewerInterval').val();
-        v && setting.refresh().set('icViewerInterval', v).save();
+        v && setting.refresh().set('icViewerInterval', v);   // set(key, val) 内部已自动落盘
     };
 
 });

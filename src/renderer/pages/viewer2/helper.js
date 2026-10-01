@@ -68,7 +68,7 @@ export default {
 
             arr = this._sort(arr, conf.isReverse);
 
-            dirJo.set(arr).save();
+            dirJo.set(arr);   // set(数组) 内部已自动落盘
         }
 
 

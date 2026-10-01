@@ -109,9 +109,8 @@ function getDay (opt, f) {
     let tempJo = tempDb(name, [])
     let json = tempJo.get()
     let cb = (data) => {
-        // 缓存数据
+        // 缓存数据(jo.set(对象) 内部已自动落盘, 不需要再 save)
         tempJo.set(data)
-        tempJo.save()
     }
 
     return new Promise((resolve, reject) => {
@@ -158,9 +157,8 @@ function getTickByQq (opt) {
     let tempJo = tempDb(name, [])
     let json = tempJo.get()
     let cb = (data) => {
-        // 缓存数据
+        // 缓存数据(jo.set(对象) 内部已自动落盘, 不需要再 save)
         tempJo.set(data)
-        tempJo.save()
     }
 
     return new Promise((resolve, reject) => {

@@ -43,8 +43,7 @@ export default {
             htmlStr += `<i id="T_${ index }">${ item }</i>`;
         });
 
-        jo.set({text: htmlStr});
-        jo.save();
+        jo.set({text: htmlStr});   // set(对象) 内部已自动落盘
         res.json({name, html: htmlStr});
     },
 

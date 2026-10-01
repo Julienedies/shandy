@@ -18,7 +18,7 @@ export default {
         let code = req.params.code
         let data = req.body
         let dob = sjo(code)
-        dob.merge(data).save()
+        dob.merge(data)   // sjo() 返回 Jo, merge 内部已自动落盘
         res.json(dob.get())
     },
 

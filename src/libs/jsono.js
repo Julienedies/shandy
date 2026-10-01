@@ -213,9 +213,10 @@ class Jo {
     set (key, val = {}) {
         if (!key) return this;
 
+        // 传对象/数组: 整体替换json内容; 和 set(key,val) / merge 一样自动落盘, 避免调用方漏掉save
         if (typeof key === 'object') {
             this.json = key
-            return this;
+            return this.save();
         }
 
         let keys = key.split('.');
