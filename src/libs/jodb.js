@@ -39,7 +39,7 @@ export default function (jsonFilePath, initData = [], conf = {}) {
     const jo = jsono(jsonFilePath, initData);
 
     // 得到一个数据管理层对象
-    let dob = Array.isArray(initData) ? recordManager(conf) : objm();
+    let dob = Array.isArray(jo.json) ? recordManager(conf) : objm();
 
     // 对数据管理层对象填充数据
     // 一开始初始化从json文件填充数据不用触发change事件
