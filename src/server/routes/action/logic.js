@@ -2,10 +2,10 @@
  * Created by j on 18/7/28.
  */
 
-import dobFactory from '../../../libs/x-dob.js'
+import jodbData from '../../../libs/jodb-data'
 
 function getDb () {
-    getDb.dob = getDb.dob || dobFactory('logic');
+    getDb.dob = getDb.dob || jodbData('logic', []);
     return getDb.dob;
 }
 

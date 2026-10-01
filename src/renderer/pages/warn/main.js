@@ -23,7 +23,7 @@ import userJodb from '../../../libs/jodb-user'
 const ipc = electron.ipcRenderer;
 const BrowserWindow = electron.remote.BrowserWindow;
 
-const warnJodb = userJodb('warn');
+const warnJodb = userJodb('warn', [], {joinType: 'push'});
 const warnArr = warnJodb.get() || [];
 
 let win;

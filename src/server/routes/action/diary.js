@@ -3,10 +3,10 @@
  * Created by j on 2019-10-01.
  */
 
-import dob from '../../../libs/x-dob.js'
+import jodbData from '../../../libs/jodb-data'
 
 function getDb () {
-    getDb.dob = getDb.dob || dob('diary');
+    getDb.dob = getDb.dob || jodbData('diary', []);
     return getDb.dob;
 }
 

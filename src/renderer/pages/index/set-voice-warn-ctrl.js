@@ -18,7 +18,7 @@ const {ipcRenderer} = electron;
 
 export default function (scope) {
 
-    const warnJodb = userJodb('warn', []);
+    const warnJodb = userJodb('warn', [], {joinType: 'push'});
     // 存储定时器句柄，用以取消
     let isAbleVoiceWarn = false;  // 语音警告是否启用
     const warnHandleMap = {};

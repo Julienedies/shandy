@@ -2,15 +2,12 @@
  * Created by j on 18/7/22.
  */
 
-import dob from '../../../libs/x-dob.js'
-import _tags from './tags.js'
-
-const tags = _tags.tags;
+import jodbData from '../../../libs/jodb-data'
 
 let replayDb;
 
 function initDb () {
-    replayDb = replayDb || dob('replay', {key: 'date'});
+    replayDb = replayDb || jodbData('replay', [], {key: 'date'});
     return replayDb;
 }
 

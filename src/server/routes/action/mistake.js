@@ -2,12 +2,12 @@
  * Created by j on 18/7/22.
  */
 
-import dob from '../../../libs/x-dob.js'
+import jodbData from '../../../libs/jodb-data'
 
 let mistake
 
 function data () {
-    mistake = mistake || dob('mistake')
+    mistake = mistake || jodbData('mistake', [])
     return mistake.get()
 }
 

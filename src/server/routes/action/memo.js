@@ -2,12 +2,12 @@
  * Created by j on 2019-02-23.
  */
 
-import _dob from '../../../libs/x-dob.js'
+import jodbData from '../../../libs/jodb-data'
 
 let dob
 
 function initDb(){
-    dob = dob || _dob('memo')
+    dob = dob || jodbData('memo', {})
     return dob
 }
 

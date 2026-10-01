@@ -104,7 +104,7 @@ brick.reg('mainCtrl', function () {
 
     // 补全 replay.json,  补全复盘记录
     this.fix3 = function (e) {
-        let jsonDb = jd('replay', {key: 'date'});
+        let jsonDb = jd('replay', [], {key: 'date'});
 
         let dateArray = jsonDb.get2();
 

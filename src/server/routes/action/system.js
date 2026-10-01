@@ -12,8 +12,6 @@ import tags from './tags'
 
 const viewerMap = ViewerMap.getInstance();  // 全局单例
 
-//const tags = _tags.tags;
-
 /*let systemJodb = dob('system', {
     beforeGet
 });*/

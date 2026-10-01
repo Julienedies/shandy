@@ -5,12 +5,12 @@
 import fs from 'fs'
 import path from 'path'
 
-import _dob from '../../../libs/x-dob.js'
+import jodbData from '../../../libs/jodb-data'
 
 let dob
 
 function initDb () {
-    dob = dob || _dob('txt')
+    dob = dob || jodbData('txt', [])
     return dob
 }
 

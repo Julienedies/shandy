@@ -114,9 +114,9 @@ class Jo {
      */
     constructor (jsonPath, initData = {}) {
 
-        jsonPath = path.resolve(__dirname, `${ jsonPath }`)
-        initData = initData || {}
-        this.jsonPath = jsonPath
+        jsonPath = path.resolve(__dirname, `${ jsonPath }`);
+        initData = initData || {};
+        this.jsonPath = jsonPath;
 
         cleanStaleTmp(jsonPath);
 
@@ -258,7 +258,7 @@ class Jo {
 }
 
 
-// atomicWrite 同时导出, 供其它直接写json的地方复用(如 x-dob.js)
+// atomicWrite 同时导出, 供其它需要原子写的地方复用
 export { Jo, atomicWrite }
 
 
