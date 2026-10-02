@@ -29,6 +29,8 @@ temp/
 
 #私有配置文件
 *.db
+*.db-wal
+*.db-shm
 note2.json
 config.json
 wt.json
