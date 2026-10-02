@@ -28,6 +28,7 @@ temp/
 !.user/temp
 
 #私有配置文件
+*.db
 note2.json
 config.json
 wt.json
