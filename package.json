@@ -67,6 +67,10 @@
   "engines": {
     "node": "20.19.x"
   },
+  "//notes": [
+    "【坑1 · better-sqlite3 装/重装】该包的 postinstall 是 \"prebuild-install || node-gyp rebuild --release\"，它按【当前 node 的 ABI】去找预编译包（本机 node 20.19.2 = ABI 115），但该 ABI 的预编译包并不存在（阿里镜像 v12.11.1 下只有 electron-v121/123/125/128/130/132/133/135/136/139/140/143/145/146 与 node-v127/137/141/147）→ 会 fallback 到 node-gyp 本地编译，而本机只有 VS2017 工具集 + Python 3.13，大概率失败。⇒ 安装/重装必须：npm i better-sqlite3@12.11.1 --save-exact --ignore-scripts；然后手工放二进制：下载 https://registry.npmmirror.com/-/binary/better-sqlite3/v12.11.1/better-sqlite3-v12.11.1-electron-v132-win32-x64.tar.gz ，解压后把 build/Release/better_sqlite3.node 复制到 node_modules/better-sqlite3/build/Release/ 。（Electron 34.5.3 = ABI 132；将来升级 Electron 要换成对应 electron-v{ABI} 的那份包）",
+    "【坑2 · 打包会漏】electron-builder 的 build.files 只有 [\"dist/**/*\"]，不含 node_modules；而 better-sqlite3 是原生模块（webpack 的 externals 由 Object.keys(dependencies) 自动放行，不会被打进 dist）。⇒ 打包出的 exe 里不会有 better-sqlite3 及其 .node，必须额外加进 build.files / extraResources，或用 asarUnpack 放行 *.node。开发模式（npm run start，从源码目录运行）不受影响。"
+  ],
   "dependencies": {
     "@electron/remote": "^2.1.2",
     "@fortawesome/fontawesome-free": "^5.7.2",
@@ -74,6 +78,7 @@
     "applescript": "^1.0.0",
     "artyom.js": "^1.0.6",
     "babel-polyfill": "^6.26.0",
+    "better-sqlite3": "12.11.1",
     "body-parser": "^1.18.3",
     "chardet": "^0.7.0",
     "cheerio-httpcli": "^0.7.3",
