@@ -101,9 +101,6 @@ export default function (scope) {
         imgObj[val.name] = val.value;
         console.log('markTagCtrl:onChange', imgObj);
 
-        // 移动到post succeed 里触发
-        //scope.emit('viewer-change', imgObj);
-
         // let viewerJodb = getViewerDb();
         // viewerJodb.set(imgObj);
 
@@ -115,9 +112,10 @@ export default function (scope) {
             data: JSON.stringify(imgObj)
         }).done((data) => {
             // 这时才真正改变成功
-            scope.emit('viewer-change', imgObj);
             console.log('viewer post ok: ', data[0]);
+            scope.emit('viewer-change', imgObj);
         }).fail((msg) => {
+            console.error(msg);
             alert(msg);
         });
 

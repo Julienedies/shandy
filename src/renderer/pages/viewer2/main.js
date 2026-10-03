@@ -309,9 +309,9 @@ brick.reg("mainCtrl", function (scope) {
 
 	// viewer mark change: 打标签(接口 1 POST /stock/viewer2)是服务端先落库再响应,
 	// 这里不再需要原来的"1 秒后刷新本地 _V 缓存"补偿
-	scope.on("viewer-change", function (e, obj) {
-		console.log("viewer-change", e, obj);
-	});
+	// scope.on("viewer-change", function (e, obj) {
+	// 	console.log("viewer-change", e, obj);
+	// });
 
 	// viewer关闭后，因为markTag标签改变，需要重新拉取本目录的 DB 记录并更新urls数据
 	scope.on("viewer-close", async function () {
