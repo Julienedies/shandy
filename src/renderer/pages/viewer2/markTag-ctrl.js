@@ -1,6 +1,7 @@
 /**
  *
  * Created by j on 2020-01-01.
+ * 封装了给图片打标签的功能
  */
 
 /*import 'babel-polyfill'*/
@@ -13,14 +14,12 @@ import $ from 'jquery'
 // }
 
 
-
 export default function (scope) {
 
     let $elm = scope.$elm;
     let currentImg = {};  // 当前显示的viewer img对象，由其它控制器emit viewer-mark传入
-    let model = null;  // system tags imgObj数据
+    let model = null;  // 填充了system、 tags、 imgObj数据, 主要用于渲染 ic-tpl="viewerTags"
     let imgObj = {};
-
 
     let showTradeInfo = (function () {
         let $TradeInfo = $('#tradeInfo');
@@ -49,7 +48,7 @@ export default function (scope) {
         // 在viewer中有记录的img 或者 第一次添加标签记录的img；
         // viewer.json里并不包含所有img，所以有些图片的交易信息只能在viewer.init里进行绑定；
         let imgPath = currentImg.f;
-
+        
         if (!imgPath) {
             return;
         }
@@ -88,7 +87,8 @@ export default function (scope) {
     };
 
     
-    // 响应其它控制器调用，这里会传进来当前查看的图片
+    // 响应其它控制器调用，这里会传进来当前查看的图片，显示对应的system, tags 标签;
+    // common-stock.js 里 parentCtrl 有icviewer代码emit viewer-markTag 事件
     scope.on('viewer-markTag', function (e, msg) {
         //console.log('markTagCtrl on viewer-markTag', msg);
         currentImg = msg;

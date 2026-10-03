@@ -56,6 +56,9 @@ window.TAGS_FILTER = [
 	"行情驱动因素",
 ];
 
+
+alert('准备废弃，数据写入sql Db, 而不是viewer.json');
+
 brick.services.reg("historyModel", historyModel);
 
 brick.set("ic-viewer-interval", setting.get("viewer.interval") || 10);

@@ -43,6 +43,11 @@ body, html {
   }
 }
 
+#details{
+  .table th{
+    white-space: nowrap;
+  }
+}
 
 .box {
   padding: 1.8rem;
