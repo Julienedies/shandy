@@ -1,16 +1,21 @@
 /**
- * viewer 2, web 版本
+ * viewer 数据 增删改查 —— DB 版(.user/shandy.db)
  * Created by j on 2026/04/05.
+ *
+ * 本文件 = 新实现, 注册在 /stock/viewer2* (见 routes/route.js);
+ * 老实现保留在 action/viewer.js, 仍注册在 /stock/viewer*, 二者并存互不影响。
+ * 数据只走 DB: 不读也不写 viewer.json(见 helper/viewerDb.js)。
  */
 
-import jodbUser from '../../../libs/jodb-user'
-import ViewerMap, { beforeGet } from '../../helper/viewerMap'
-import imagesHelper from '../../../renderer/pages/viewer/helper'
+import viewerDb from '../../helper/viewerDb'
+import viewerDir from '../../helper/viewerDir'
+import ViewerMap from '../../helper/viewerMap'
+import setting from '../../../libs/setting'
 
 const viewerMap = ViewerMap.getInstance();  // 全局单例
 
 const getDB = function () {
-    return jodbUser('viewer', [], { key: 'img' });
+    return viewerDb;
 }
 
 
@@ -18,32 +23,80 @@ export default {
 
     get(req, res) {
         let id = req.params.id;
-        let [[key, value]] = Object.entries(req.query);
-        let viewerJsonDb = getDB();
-        let result = (key && value) ? viewerJsonDb.get(value, key) : viewerJsonDb.get(id, 'id');
+        let query = req.query;
+        let viewerDB = getDB();
+
+        // 查询形态2 某个月份: 该月目录的【直接子级】记录(不含 C 子目录 = 回收站), 走 img 前缀索引
+        // 【仅供对账/排查】页面不用这条: 页面"查看某月图片"走 POST /stock/viewer2/dir(见本文件 dir())。
+        // 对账注意: 本形态语义 = 仅直接子级; 旧 JSON 参考实现(_test/bak-20261002-viewer-db/viewerDb.js
+        // getByDirFromJson)用的是 indexOf 前缀(含子目录) => 该月有 C 记录时两侧天然不等,
+        // 重跑 _test/s2-*.ps1 看到 ?dir= 有差值时不要当回归(差值 = C 里的记录数)。
+        if (query.dir) {
+            res.json(viewerDB.getByDir(query.dir));
+            return;
+        }
+
+        // 查询形态1 单张: ?img=<绝对路径> -> [record]
+        // 查询形态3 全部: 无参 -> 整份记录(viewerMap / clean 用)
+        // 注意: 原写法 "let [[key, value]] = Object.entries(req.query)" 在无 query 时会
+        // TypeError 变成 500, 即"全部"形态目前是坏的; 这里补默认值一并修好
+        let [[key, value] = []] = Object.entries(query);
+        let result = (key && value) ? viewerDB.get(value, key) : viewerDB.get(id, 'id');
         res.json(result);
+    },
+
+    // 月份目录列表(读 setting.viewer.history), 供客户端列月份
+    dirs(req, res) {
+        let list = setting.get('viewer.history') || [];
+        res.json({ list });
+    },
+
+    // 列目录: 服务端 fs 列图 + 该目录【直接子级】的 DB 记录(C 回收站不算)
+    // 取代客户端原来的 helper.getImages() + helper.getViewerCacheJo()(本地 _R / _V 缓存)
+    dir(req, res) {
+        let body = req.body || {};
+        let dir = body.dir;
+
+        if (!dir || typeof dir !== 'string') {
+            res.status(400).json({ error: '缺少 dir 参数' });
+            return;
+        }
+
+        try {
+            // isReverse / isOrigin 语义与旧 helper.getImages 的 conf 完全一致
+            // (旧的 isRefresh 是"绕过 _R 磁盘缓存", 服务端已无缓存, 直接忽略)
+            res.json(viewerDir.getDir(dir, {
+                isReverse: body.isReverse !== false,
+                isOrigin: !!body.isOrigin
+            }));
+        } catch (err) {
+            console.error('viewer2.dir:', err);
+            res.status(500).json({ error: err.message });
+        }
     },
 
     post(req, res) {
         let item = req.body;
-        let viewerJsonDb = getDB();
-        let result = viewerJsonDb.set(item);
+        let viewerDB = getDB();
+        let result = viewerDB.set(item);
         res.json(result);
-
-        // 同时更新特定的目录数据
-        let imgPath = item.img;
-        let viewerCacheJo = imagesHelper.getViewerCacheJo(imgPath);
-        let key = imagesHelper.getImgKey(imgPath);
-        let value = { tags: item.tags, system: item.system, tradeInfo: item.tradeInfo };
-        console.info(key ,value);
-        viewerCacheJo.set(key, value);
     },
 
     del(req, res) {
         let id = req.params.id;
-        let viewerJsonDb = getDB();
-        viewerJsonDb.remove(id, 'id');
-        res.json(viewerJsonDb.get());
+        let img = req.query.img;
+        let viewerDB = getDB();
+
+        // 按 img 删: img 是绝对路径(含 / 或 \), 放不进 /:id 路由段
+        if (typeof img === 'string' && img) {
+            let removed = viewerDB.get(img, 'img').length;
+            viewerDB.remove(img, 'img');
+            res.json({ ok: true, removed });
+            return;
+        }
+
+        viewerDB.remove(id, 'id');
+        res.json(viewerDB.get());
     },
 
     // 更新viewerMap.json
@@ -53,10 +106,10 @@ export default {
         res.json({ msg: 'refresh tag&system ok' });
     },
 
-    // 为viewer.json绑定交易信息
+    // 为viewer.json绑定交易信息 【已停用 2026-10-02】详见 helper/viewerMap.js:bindTradeInfo 的说明
     bindTradeInfo(req, res) {
         viewerMap.bindTradeInfo();
-        res.json({ msg: 'bindTradeInfo ok' });
+        res.json({ msg: 'bindTradeInfo 已停用: SEL 不再新增交易记录' });
     }
 
 }

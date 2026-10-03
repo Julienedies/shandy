@@ -18,12 +18,12 @@ import "../../js/common.js";
 
 import fs from "fs";
 
-import viewerJodb from "./viewer-db";
+import api from "./viewer-api";
+import getImgKey from "./imgKey";
 import jd from "../../../libs/jodb-data";
 import setting from "../../../libs/setting";
 import utils from "../../../libs/utils";
 
-import helper from "./helper";
 import backTop from "../../js/back-top";
 
 import historyModel from "./historyModel";
@@ -33,7 +33,7 @@ import listCtrl from "./list-ctrl";
 import attachCtrl from "./attach-ctrl";
 
 
-// viewerJodb 来自 ./viewer-db: 页面级共用实例(避免每次 ju("viewer") 整份重读 viewer.json)
+// viewer 记录只走 HTTP: ./viewer-api 封装 /stock/viewer2*; tags/system 仍是本地 json(本次不动)
 const tagsJodb = jd("tags");
 const systemJodb = jd("system");
 
@@ -71,7 +71,7 @@ brick.reg("mainCtrl", function (scope) {
 	let isFilterByMark = false; // 根据图片是否被标记进行过滤
 	let filterInput = ""; // 过滤关键词
 
-	let viewerCacheJo; // 针对目录的viewer tag 、system 数据
+	let dirDataMap = {}; // 当前目录的 DB 记录 map(键=imgKey), 替代原来的 _V 本地缓存
 	let urlsByDayMap = {}; // 图片按日期分组map
 	let viewDate; // 要查看的日期
 
@@ -100,36 +100,52 @@ brick.reg("mainCtrl", function (scope) {
 		}
 	};
 
-	// 检查viewer.json里包含的图片是否存在于文件系统，不存在的话删除viewer.json里的记录
-	scope.clean = function (e) {
-		let imgArr = viewerJodb.get();
+	// 检查 DB 里的图片记录是否存在于文件系统，不存在的话删掉 DB 里的记录
+	scope.clean = async function (e) {
+		let imgArr;
+		try {
+			imgArr = await api.getAll(); // GET /stock/viewer2 => 整份记录
+		} catch (err) {
+			console.error(err);
+			return $.icMsg("读取 viewer 数据失败, 查看控制台.");
+		}
+
 		let resultArr = [];
 		for (let i = 0; i < imgArr.length; i++) {
-			let imgObj = imgArr[i];
-			let imgPath = imgObj.img;
-			if (!fs.existsSync(imgPath)) {
-				resultArr.push(imgObj);
+			let item = imgArr[i];
+			let imgPath = item.img;
+			if (imgPath && !fs.existsSync(imgPath)) {
+				resultArr.push(item);
 			}
 		}
 
-		if (resultArr.length) {
-			if (
-				confirm(
-					`是否删除以下 ${resultArr.length} 项：\r\n ${JSON.stringify(
-						resultArr,
-						null,
-						"\t"
-					)}`
-				)
-			) {
-				resultArr.forEach((imgObj, index) => {
-					viewerJodb.remove(imgObj.img, "img");
-				});
-			}
-			console.info("scope.clean", resultArr);
-		} else {
-			$.icMsg("没有错误图片记录.");
+		if (!resultArr.length) {
+			return $.icMsg("没有错误图片记录.");
 		}
+
+		if (
+			confirm(
+				`是否删除以下 ${resultArr.length} 项：\r\n ${JSON.stringify(
+					resultArr,
+					null,
+					"\t"
+				)}`
+			)
+		) {
+			// DELETE /stock/viewer2?img=<绝对路径>; 逐条删, 单条失败不影响其它记录
+			let fail = 0;
+			for (let i = 0; i < resultArr.length; i++) {
+				try {
+					await api.del(resultArr[i].img);
+				} catch (err) {
+					fail++;
+					console.error("clean 删除失败 =>", resultArr[i].img, err);
+				}
+			}
+			$.icMsg(`已删除 ${resultArr.length - fail} 项${fail ? `, ${fail} 项失败` : ""}.`);
+		}
+
+		console.info("scope.clean", resultArr);
 	};
 
 	// 刷新page
@@ -137,9 +153,8 @@ brick.reg("mainCtrl", function (scope) {
 		location.reload();
 	};
 
-	// 刷新目录缓存数据
+	// 刷新目录数据(服务端已无 _R/_V 磁盘缓存, 这里只需重新拉取)
 	scope.refresh = function (e) {
-		viewerJodb.refresh();
 		isRefresh = true;
 		isFilterByMark = false;
 		filterInput = "";
@@ -173,10 +188,18 @@ brick.reg("mainCtrl", function (scope) {
 	scope.onFilterByTag = function (e, tag) {
 		console.log(tag);
 		e.stopPropagation();
-		filterInput = tag;
-		$elm.find("#filterInput").val(tag);
-		let urls = _filterByInput(scope.urls, filterInput);
-		scope._init(urls);
+		let $input = $elm.find("#filterInput");
+		
+		if (filterInput === tag) {
+			filterInput = "";
+			$input.val(filterInput);
+			scope.init();
+		} else {
+			filterInput = tag;
+			$input.val(filterInput);
+			let urls = _filterByInput(scope.urls, filterInput);
+			scope._init(urls);
+		}
 	};
 
 	// 根据输入的关键词过滤图片urls
@@ -190,8 +213,37 @@ brick.reg("mainCtrl", function (scope) {
 		}
 	};
 
+	// 搜索按钮点击触发
+	scope.search = function (e) {
+		filterInput = $(this).prev().val();
+		if (filterInput) {
+			let urls = _filterByInput(scope.urls, filterInput);
+			scope._init(urls);
+		} else {
+			scope.init();
+		}
+	};
+	
+	// 重置过滤
+	scope.resetTheFilter = function (e) {
+		let $input = $(this).prevAll('input[type="search"]');
+		$input.val('');
+		scope.onFilterByInput.apply($input);
+	};
+
+	// 预设过滤
 	scope.setFilterInput = function (e) {
-		$(this).val("焦点or龙头or昨日or最近");
+		let $input = $(this).prevAll('input[type="search"]');
+		$input.val("焦点or龙头or昨日or最近");
+		scope.onFilterByInput.apply($input);
+	};
+	
+	// 预设过滤
+	scope.searchForSelf = function (e) {
+		let $th = $(this);
+		let $input = $th.parent().prevAll('input[type="search"]');
+		$input.val($th.text());
+		scope.onFilterByInput.apply($input);
 	};
 
 	/**
@@ -236,68 +288,40 @@ brick.reg("mainCtrl", function (scope) {
 		});
 	}
 
-	// 缓存viewer数据, 局部目录
+	// 把服务端返回的 DB 记录 map 绑定到当前目录的图片数组上
+	// map 形态: { "<imgKey>": {tags:[id], system:[id], tradeInfo} }, 替代原来的 _V 本地缓存
 	function bindViewerData(urls) {
 		urls = urls || scope.urls;
 
-		let cacheJson = viewerCacheJo.json;
-
-		// 遍历，从本地缓存json里绑定交易、标签等数据， 如果本地缓存没有数据的话，从服务器json获取数据，并保存到本地json
 		urls.forEach((o, i) => {
-			// 附加标签信息 和 交易系统信息
-			let f = o.f;
-			let cacheKey = helper.getImgKey(f);
-			let localCacheValue = viewerCacheJo.get(cacheKey);
-			//console.log(cacheKey, localCacheValue);
-
-			// 貌似没有标记的img每次都要遍历, 所以默认要存一个空{ tags: [], system: [] }，否则每次都要重复遍历服务器数据，很费时间
-			// 这个操作主要用于从viewer.json 复制数据到 对应的月目录，优化数据读取
-			if (!localCacheValue) {
-				console.log(f, '没有缓存值.');
-				localCacheValue = {};
-				let obj = viewerJodb.get2(f, "img") || { tags: [], system: [] };
-				let arr = obj.tags || [];
-				let arr2 = obj.system || [];
-
-				localCacheValue.tradeInfoText = obj.tradeInfo;
-
-				localCacheValue.tags = arr;
-
-				localCacheValue.system = arr2;
-
-				// 没有标记的图片就为localCacheValue存一个空数组，否则每次都要重复遍历所有图片
-				cacheJson[cacheKey] = localCacheValue;
-				
-			}
-
-			localCacheValue.tags = localCacheValue.tags || [];
-			localCacheValue.system = localCacheValue.system || [];
+			// 附加标签信息 和 交易系统信息; 库里没有该图(没标记过)时按空值处理
+			let localCacheValue = dirDataMap[getImgKey(o.f)] || { tags: [], system: [] };
 
 			o.tradeInfoText = localCacheValue.tradeInfo;
-			o.tags = localCacheValue.tags.map((v) => {
+			o.tags = (localCacheValue.tags || []).map((v) => {
 				return tagsMap[v];
 			});
-			o.system = localCacheValue.system.map((v) => {
+			o.system = (localCacheValue.system || []).map((v) => {
 				return systemMap[v];
 			});
 		});
-
-		viewerCacheJo.save();
 	}
 
-	// viewer mark change , 同时保存数据到相关目录
+	// viewer mark change: 打标签(接口 1 POST /stock/viewer2)是服务端先落库再响应,
+	// 这里不再需要原来的"1 秒后刷新本地 _V 缓存"补偿
 	scope.on("viewer-change", function (e, obj) {
 		console.log("viewer-change", e, obj);
-		//let cacheKey = helper.getImgKey(obj.img);
-		//viewerCacheJo.set(cacheKey, obj);
-		// 服务器端会更新
-		setTimeout(() => {
-			viewerCacheJo.refresh();
-		}, 1000);
 	});
 
-	// viewer关闭后，因为markTag标签改变，需要更新urls数据
-	scope.on("viewer-close", function () {
+	// viewer关闭后，因为markTag标签改变，需要重新拉取本目录的 DB 记录并更新urls数据
+	scope.on("viewer-close", async function () {
+		if (scope.imgDir) {
+			try {
+				await loadDirData(scope.imgDir);
+			} catch (err) {
+				console.error(err);
+			}
+		}
 		bindViewerData(scope.urls);
 		scope._init(scope.urls);
 	});
@@ -344,6 +368,22 @@ brick.reg("mainCtrl", function (scope) {
 		}, 40);
 	};
 
+	// 拉取某目录的图像清单 + 该目录全部 DB 记录(取代 helper.getImages + helper.getViewerCacheJo)
+	// res 形态: {urlPrefix, urls, map, bad, error}
+	async function loadDirData (dir) {
+		let res = await api.getDir(dir, { isReverse, isOrigin });
+
+		dirDataMap = res.map || {};
+
+		// 文件名解析失败: 旧版会逐个 alert 后跳过(中断式), 这里改成一次性提示 + 控制台明细
+		if (res.bad && res.bad.length) {
+			console.warn("viewer2: 以下图片文件名无法解析日期/代码, 已跳过 =>", res.bad);
+			$.icMsg(`有 ${ res.bad.length } 个图片文件名无法解析, 已跳过(见控制台)`);
+		}
+
+		return res;
+	}
+
 	/**
 	 * 显示目录下图片列表
 	 * @param [dir] {Array| String} 图片数组或图片目录路径
@@ -359,6 +399,9 @@ brick.reg("mainCtrl", function (scope) {
 			console.log("urls =>", urls);
 			scope.urls = urls;
 
+			// 数组来自当前目录, 用已取回的 DB 记录重新绑定
+			bindViewerData(urls);
+
 			if (isOrigin && !viewDate) {
 				viewByDay(urls);
 			}
@@ -370,22 +413,24 @@ brick.reg("mainCtrl", function (scope) {
 			}
 			$imgDir.val(dir);
 			
-			console.log('helper.getImages start');
-			urls = helper.getImages(dir, { isReverse, isRefresh, isOrigin });
-			console.log('helper.getImages end');
+			console.log('api.getDir start');
+			let res;
+			try {
+				res = await loadDirData(dir);
+			} catch (err) {
+				console.error(err);
+				return $.icMsg(`读取目录数据失败 => ${ dir }`);
+			}
+			console.log('api.getDir end');
 
-			console.log('helper.getViewerCacheJo start');
-			viewerCacheJo = helper.getViewerCacheJo(dir);
-			console.log('helper.getViewerCacheJo end');
+			urls = res.urls || [];
 
 			if (!urls.length) {
-				return $.icMsg("no images.");
+				return $.icMsg(res.error || "no images.");
 			}
 
-			// 绑定附加viewer数据
-			console.log('bindViewerData start');
+			// 绑定附加viewer数据(来自 DB 记录, 取代 _V 本地缓存)
 			bindViewerData(urls);
-			console.log('bindViewerData end');
 
 			// 如果按是否标记对图片进行过滤
 			if (isFilterByMark) {

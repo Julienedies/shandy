@@ -59,7 +59,7 @@ export default function (scope) {
 
         // 为了能够同时在浏览器中工作, 改为使用ajax获取数据
         $.ajax({
-            url: `/stock/viewer?img=${imgPath}`
+            url: `/stock/viewer2?img=${ encodeURIComponent(imgPath) }`
         }).done((data) => {
             // 可能是空数组，viewer.json里并不包含没有mark的img
             console.log('markTagCtrl ajax get img viewer info =>', data);
@@ -108,7 +108,7 @@ export default function (scope) {
 
         // 如果上传数据的值是空数组[]，则被jquery忽略，所以把[]替换为''或序列化数据为json字符，才能在服务器端覆盖旧值; 服务器端更新数据是通过Object.assign
         $.ajax({
-            url: '/stock/viewer',
+            url: '/stock/viewer2',
             type: 'post',
             contentType: 'application/json',
             data: JSON.stringify(imgObj)

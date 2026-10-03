@@ -25,6 +25,7 @@ import system from './action/system'
 import memo from './action/memo'
 import diary from './action/diary'
 import viewer from './action/viewer'
+import viewer2 from './action/viewer2'      // viewer 的 DB(shandy.db) 版, 与老 viewer 并存
 
 import todo from './action/todo'
 
@@ -109,6 +110,18 @@ export default function (app) {
 
     app.get('/viewer/refresh/:id?', viewer.refresh)
     app.get('/viewer/bindTradeInfo', viewer.bindTradeInfo)
+
+    // ---- 以下为 viewer2: DB(shandy.db) 版新接口, 与上面的老接口并存 ----
+    // 老接口验证通过后可整块删除本段(以及文件顶部 viewer2 的 import)
+    app.get('/stock/viewer2/dirs', viewer2.dirs)     // 月份目录列表(读 setting.viewer.history), 须注册在 /:id? 之前
+    app.post('/stock/viewer2/dir', viewer2.dir)      // 列目录: fs 列图 + 该目录 DB 记录(取代客户端 _R/_V 缓存)
+    app.get('/stock/viewer2/:id?', viewer2.get)
+    app.post('/stock/viewer2', viewer2.post)
+    app.delete('/stock/viewer2', viewer2.del)        // 按 img 删(?img=)
+    app.delete('/stock/viewer2/:id', viewer2.del)
+
+    app.get('/viewer2/refresh/:id?', viewer2.refresh)
+    app.get('/viewer2/bindTradeInfo', viewer2.bindTradeInfo)
 
 
     app.get('/note', note.get)

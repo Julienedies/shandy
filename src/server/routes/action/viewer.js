@@ -53,10 +53,10 @@ export default {
         res.json({ msg: 'refresh tag&system ok' });
     },
 
-    // 为viewer.json绑定交易信息
+    // 为viewer.json绑定交易信息 【已停用 2026-10-02】详见 helper/viewerMap.js:bindTradeInfo 的说明
     bindTradeInfo(req, res) {
         viewerMap.bindTradeInfo();
-        res.json({ msg: 'bindTradeInfo ok' });
+        res.json({ msg: 'bindTradeInfo 已停用: SEL 不再新增交易记录' });
     }
 
 }

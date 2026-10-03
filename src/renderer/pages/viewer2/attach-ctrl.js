@@ -9,7 +9,7 @@ import $ from 'jquery'
 import utils from '../../../libs/utils'
 import brick from '@julienedies/brick'
 import path from 'path'
-import viewerJodb from './viewer-db'   // 页面级共用实例: 不再每次 ju('viewer') 新建并整份重读 viewer.json
+import api from './viewer-api'   // viewer 记录读写只走 HTTP(/stock/viewer2*)
 
 
 export default function (scope) {
@@ -56,15 +56,21 @@ export default function (scope) {
             utils.copy(imgObj.f, distPath)
                 .then(() => {
                     $.icMessage(`${ imgObj.f } \r\n已经拷贝到 =>\r\n ${ distPath }.`);
-                    // viewerJodb 是页面级共用实例(见 ./viewer-db), 与页面渲染用的是同一份内存数据
-                    let result = viewerJodb.get2(imgFullPath, 'img');
-                    if(typeof result === 'object'){
-                        result.img = distPath;
-                        delete result.id;
-                        delete result.timestamp;
-                        delete result.tradeInfo;
-                        viewerJodb.set(result);
-                    }
+                    // 记录迁移到新路径: 先按旧路径取记录, 改 img 后 upsert(与原来 viewerJodb.get2/set 同语义)
+                    api.getOne(imgFullPath)
+                        .then((list) => {
+                            let result = list[0];
+                            if (result && typeof result === 'object') {
+                                result.img = distPath;
+                                delete result.id;
+                                delete result.timestamp;
+                                delete result.tradeInfo;
+                                return api.upsert(result);
+                            }
+                        })
+                        .catch((err) => {
+                            console.error('markQuotation: 更新 viewer 记录失败 =>', err);
+                        });
                 })
                 .catch(err => {
                     utils.err('error, 查看控制台.');
@@ -83,7 +89,10 @@ export default function (scope) {
         let trashPath = path.normalize(`${ dirOfImg }/C/${ fileName }`);
         utils.move(imgObj.f, trashPath)
             .then(() => {
-                viewerJodb.remove(imgObj.f, 'img');
+                api.del(imgObj.f)
+                    .catch((err) => {
+                        console.error('moveToTrash: 删除 viewer 记录失败 =>', err);
+                    });
                 $.icMessage('ok!');
             })
             .catch(err => {

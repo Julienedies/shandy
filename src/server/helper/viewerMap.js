@@ -7,6 +7,7 @@ import _ from 'lodash'
 import imagesHelper from '../../renderer/pages/viewer/helper'
 import ju from '../../libs/jodb-user'
 import userJo from '../../libs/jsono-user'
+import viewerDb from './viewerDb'
 
 
 
@@ -37,7 +38,6 @@ ViewerMap.instance = {
     // 默认使用缓存
     get: function (isReverse) {
         let f = isReverse * 1 === 1 ? 'viewerMap_R' : 'viewerMap';
-        console.log(1111, isReverse, f);
         let viewerMapJsonDb = ju(f, {});
         ViewerMap.VIEWER_MAP = viewerMapJsonDb.get();
         return ViewerMap.VIEWER_MAP;
@@ -67,17 +67,20 @@ ViewerMap.instance = {
     // 因为默认排序方式为true， 所以isReverse为undefined时，其实为true，
     _refresh: function (reverse) {
         let isReverse = reverse === 0;
-        console.log(isReverse);
         let f = isReverse ? 'viewerMap_R' : 'viewerMap';
         let VIEWER_MAP = ViewerMap.VIEWER_MAP = {};
         let VIEWER_MAP2 = {};
         let viewerMapJsonDb = ju(f, {});
-        let viewerJodb = ju('viewer');
+        // 数据源 = DB(shandy.db): 与写路径(action/viewer2.js -> viewerDb)同源,
+        // 这样在 viewer2 页面新打的标签才能进 map(旧的 ju('viewer') 读的是已不再更新的 viewer.json)。
+        // getMapSource() 只给 img/tags/system 三列, 顺序 = rowid = 原 viewer.json 数组顺序,
+        // 故输入相同时本函数输出与旧实现逐字节一致
+        let viewerList = viewerDb.getMapSource();
 
         const KPR = 'k_';
 
-        // 遍历viewer.json，生成以tags Id 和system Id 为key的map
-        viewerJodb.get().forEach((item, index) => {
+        // 遍历记录，生成以tags Id 和system Id 为key的map
+        viewerList.forEach((item, index) => {
             let img = item.img;
             let system = item.system;
             let tags = item.tags;
@@ -113,7 +116,12 @@ ViewerMap.instance = {
 
     // 为viewer.json里的img项绑定交易记录，主要是在tags页面查看各种统计标签方便查看当时的交易记录
     // 如果图片没有添加标签，那就不会添加到viewer.json， 也就不会添加交易记录
+    // 【已停用 2026-10-02】SEL 不再新增交易记录 => 无新数据可绑定; 且图片数据已改走 DB(shandy.db),
+    // 本方法再写 viewer.json 也不会被 map/页面看到。下方原实现保留备查:
+    // 如将来要恢复, 不能直接删这两行 return(那会又去写 viewer.json), 需改为写库(viewerDb.set)。
     bindTradeInfo: function () {
+        console.warn('viewerMap.bindTradeInfo 已停用: SEL 不再新增交易记录, 无数据可绑定');
+        return 0;
 
         let tradeArr = userJo('SEL', []).get(); // 交易记录json
         let viewerJodb = ju('viewer', []);  // 记录图片绑定的各种标签json
