@@ -15,7 +15,7 @@ import Reader from '../../../libs/reader'
 import '../../js/common.js'
 import '../../js/common-stock.js'
 import '../../js/utils.js'
-import viewerMarkTagCtrl from '../viewer/markTag-ctrl'
+import viewerMarkTagCtrl from '../viewer2/markTag-ctrl'
 
 brick.reg('reminderCtrl', function (scope) {
 

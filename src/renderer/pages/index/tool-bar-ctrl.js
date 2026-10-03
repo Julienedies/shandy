@@ -72,22 +72,23 @@ brick.reg('toolBarCtrl', function (scope) {
     this.refreshViewer = function (e, reverse) {
         //console.log(reverse, typeof reverse); // 传来的0是string
         let $th = $(this).icSetLoading();
-        $.get(`/viewer/refresh?x=${ +new Date }&reverse=${ reverse }`, function (data) {
+        $.get(`/viewer2/refresh?x=${ +new Date }&reverse=${ reverse }`, function (data) {
             console.log(data);
             $.icMsg('refresh ok');
             $th.icClearLoading();
         });
     };
 
-    this.bindTradeInfo = function (e) {
-        //console.log(reverse, typeof reverse); // 传来的0是string
-        let $th = $(this).icSetLoading();
-        $.get(`/viewer/bindTradeInfo?x=${ +new Date }`, function (data) {
-            console.log(data);
-            $.icMsg('refresh ok');
-            $th.icClearLoading();
-        });
-    };
+    // 【已停用 2026-10-03】按钮已注释(index.html:51); 服务端 bindTradeInfo 早前已停用
+    // this.bindTradeInfo = function (e) {
+    //     //console.log(reverse, typeof reverse); // 传来的0是string
+    //     let $th = $(this).icSetLoading();
+    //     $.get(`/viewer/bindTradeInfo?x=${ +new Date }`, function (data) {
+    //         console.log(data);
+    //         $.icMsg('refresh ok');
+    //         $th.icClearLoading();
+    //     });
+    // };
 
 
     /*    this.playWarnAudio = function () {

@@ -123,7 +123,7 @@
                                     <button class="button"
                                             ic-ajax
                                             ic-submit-method="get"
-                                            ic-submit-action="/viewer/refresh?id={{ v.id }}"
+                                            ic-submit-action="/viewer2/refresh?id={{ v.id }}"
                                             ic-submit-on-done="onRefreshed">刷新</button>
                                     <button class="button"
                                             ic-ajax
@@ -193,9 +193,9 @@
     ${ require('../tags/set-tag.html') }
 </div>
 
-${ require('../viewer/viewerAttach.html') }
+${ require('../viewer2/viewerAttach.html') }
 
-${ require('../viewer/markTag.html') }
+${ require('../viewer2/markTag.html') }
 
 </body>
 </html>

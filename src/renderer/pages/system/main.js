@@ -6,7 +6,7 @@ import 'babel-polyfill'
 
 import './index.html'
 import '../../css/common/common.scss'
-import '../viewer/icViewer.scss'
+import '../viewer2/icViewer.scss'
 import './style.scss'
 
 
@@ -22,8 +22,8 @@ import '../../js/utils.js'
 import C from '../../js/constants.js'
 
 import setTagCtrl from '../tags/set-tag-ctrl'
-import viewerMarkTagCtrl from '../viewer/markTag-ctrl'
-import attachCtrl from '../viewer/attach-ctrl'
+import viewerMarkTagCtrl from '../viewer2/markTag-ctrl'
+import attachCtrl from '../viewer2/attach-ctrl'
 
 //import bridge from '../../../libs/utils'
 

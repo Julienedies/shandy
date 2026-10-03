@@ -5,7 +5,7 @@
 import './index.html'
 import '../../css/common/common.scss'
 import './style.scss'
-import '../viewer/icViewer.scss'
+import '../viewer2/icViewer.scss'
 
 import brick from '@julienedies/brick'
 import '@julienedies/brick/dist/brick.css'
@@ -23,8 +23,8 @@ import bridge from '../../../libs/utils'
 import tagsCtrl from './tags-ctrl'
 import detailsCtrl from './details-ctrl'
 import setTagCtrl from './set-tag-ctrl'
-import viewerMarkTagCtrl from '../viewer/markTag-ctrl'
-import attachCtrl from '../viewer/attach-ctrl'
+import viewerMarkTagCtrl from '../viewer2/markTag-ctrl'
+import attachCtrl from '../viewer2/attach-ctrl'
 
 const setting = bridge.setting();
 
