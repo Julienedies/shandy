@@ -48,28 +48,31 @@ function getData2 (reverse) {
 
 export default {
 
-    // 全部数据： system+图片数据， tags+图片数据
+    // 返回全部数据： system.json + 图片数据， tags.json +图片数据
     get (req, res) {
-        let reverse = req.query.reverse;
+        let reverse = req.query.reverse;  // reverse 是 1 或 0; 主要定义图片排序方式; 1是反序; 缺省正序
         res.json(getData(reverse));
     },
 
-    // 不包含图片数据： system， tags
+    // 返回数据不包含图片： system.json数据 +  tags.json数据
     get2 (req, res) {
-        let reverse = req.query.reverse;
+        let reverse = req.query.reverse;  // reverse 是 1 或 0; 主要定义图片排序方式; 1是反序; 缺省正序
         res.json(getData2(reverse));
     },
 
 
+    // 修改某个system 项
+    // 示例图片现在已经没用; 最早这个项是为了存储对应的图片，但后面已经改成了图片存储对应的system标签
     post (req, res) {
         let obj = req.body;
-        obj['示例图片'] = obj['示例图片'] || '';
+        //obj['示例图片'] = obj['示例图片'] || '';
         let systemJodb = getDb();
         let result = systemJodb.set(obj);
         res.json(getData());
     },
 
 
+    // 删除 system.json 里的某条system项
     del (req, res) {
         let id = req.params.id;
         let systemJodb = getDb();
@@ -78,6 +81,7 @@ export default {
     },
 
 
+    // 调整system.json 里 system项的位置
     move (req, res) {
         let id = req.params.id;
         let dest = req.params.dest;
@@ -85,4 +89,6 @@ export default {
         systemJodb.move(id, dest);
         res.json(getData());
     }
+    
+    
 }
