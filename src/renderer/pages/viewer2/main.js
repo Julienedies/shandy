@@ -18,7 +18,6 @@ import "../../js/common.js";
 
 import api from "./viewer-api";
 import getImgKey from "./imgKey";
-import setting from "../../../libs/setting";
 import utils from "../../../libs/utils";
 
 import backTop from "../../js/back-top";
@@ -45,7 +44,8 @@ window.TAGS_FILTER = [
 ];
 
 
-brick.set("ic-viewer-interval", setting.get("viewer.interval") || 10);
+// 播放间隔(ic-viewer-interval)原来在这里同步读本地 setting, 浏览器里没有 fs
+// (libs/setting -> jsono -> fs), 改为在 mainCtrl 里等到 GET /stock/setting 之后再 brick.set
 
 brick.services.reg("historyModel", historyModel);
 
@@ -88,11 +88,24 @@ brick.reg("mainCtrl", async function (scope) {
 		console.error("加载 system/tags 数据失败 =>", err);
 	}
 
+	// setting 也走 HTTP(GET /stock/setting): 浏览器里没有 fs
+	// (原来是在模块顶层同步读本地 setting, 见本文件顶部说明)
+	let viewerVm = {};
+	try {
+		let settingRes = await api.getSetting();
+		viewerVm = settingRes.viewer || {};
+		brick.set("ic-viewer-interval", viewerVm.interval || 10);
+	} catch (err) {
+		console.error("加载 setting 失败 =>", err);
+	}
+
 	// 设置viewer播放间隔
 	scope.setViewerInterval = function (e) {
 		let val = $(this).val() * 1;
 		brick.icViewer.set("interval", val);
-		setting.refresh().set("viewer.interval", val);
+		api.saveSetting("viewer.interval", val).catch((err) => {
+			console.error("保存 viewer.interval 失败 =>", err);
+		});
 		$.icMsg(val);
 	};
 
@@ -354,6 +367,30 @@ brick.reg("mainCtrl", async function (scope) {
 			scope._init();
 		}
 	};
+	
+
+	// 拉取某目录的图像清单 + 该目录全部 DB 记录(取代 helper.getImages + helper.getViewerCacheJo)
+	// res 形态: {urlPrefix, urls, map, bad, error}
+	async function loadDirData (dir) {
+		let res = await api.getDir(dir, { isReverse, isOrigin });
+
+		// 图片地址统一走 HTTP: 复用既有的 /file/?path= 路由(renderer/js/utils.js:8 的 FILE_PATH 惯例)
+		// 页面是 http://localhost:3300 加载, file:// 在浏览器里不可用; 服务端 file.js:22 会 decodeURIComponent
+		// (不新增 /img/ 收窄路由: 见 doc/VIEWER_HTTP_PLAN.md §7.0"接口 12 已取消" / §11 v3.11)
+		(res.urls || []).forEach((v) => {
+			v.src = `/file/?path=${ encodeURIComponent(v.f) }`;
+		});
+
+		dirDataMap = res.map || {};
+
+		// 文件名解析失败: 旧版会逐个 alert 后跳过(中断式), 这里改成一次性提示 + 控制台明细
+		if (res.bad && res.bad.length) {
+			console.warn("viewer2: 以下图片文件名无法解析日期/代码, 已跳过 =>", res.bad);
+			$.icMsg(`有 ${ res.bad.length } 个图片文件名无法解析, 已跳过(见控制台)`);
+		}
+
+		return res;
+	}	
 
 	/**
 	 *
@@ -368,22 +405,6 @@ brick.reg("mainCtrl", async function (scope) {
 			isRefresh = false;
 		}, 40);
 	};
-
-	// 拉取某目录的图像清单 + 该目录全部 DB 记录(取代 helper.getImages + helper.getViewerCacheJo)
-	// res 形态: {urlPrefix, urls, map, bad, error}
-	async function loadDirData (dir) {
-		let res = await api.getDir(dir, { isReverse, isOrigin });
-
-		dirDataMap = res.map || {};
-
-		// 文件名解析失败: 旧版会逐个 alert 后跳过(中断式), 这里改成一次性提示 + 控制台明细
-		if (res.bad && res.bad.length) {
-			console.warn("viewer2: 以下图片文件名无法解析日期/代码, 已跳过 =>", res.bad);
-			$.icMsg(`有 ${ res.bad.length } 个图片文件名无法解析, 已跳过(见控制台)`);
-		}
-
-		return res;
-	}
 
 	/**
 	 * 显示目录下图片列表
@@ -440,6 +461,8 @@ brick.reg("mainCtrl", async function (scope) {
 				});
 			}
 
+			// 更换目录，filterInput 需要持续保存吗？
+			filterInput = '';
 			// 如果有过滤关键词
 			if (filterInput) {
 				urls = _filterByInput(urls, filterInput);
@@ -461,23 +484,39 @@ brick.reg("mainCtrl", async function (scope) {
 				scope.render("viewByDay", { model: { map: {}, date: "" } });
 			}
 
-			setting.refresh().set("viewer.imgDir", dir);
+			// 当前目录改由服务端记录(POST /stock/viewer2/dir 内写 setting.viewer.imgDir),
+			// 见 doc/VIEWER_HTTP_PLAN.md §3.1 接口 2; 客户端不再写本地 setting
 		}
 
 		$list.icRender("list", urls);
 		$("#countShow").text(`共有 ${urls.length} 项.`);
 	};
+	
 
-	// 图片目录路径选中后回调
-	scope.onSelectImgDirDone = (dir) => {
+
+	// 下拉里选一个图片目录(取代原来的系统目录对话框回调 onSelectImgDirDone)		
+	scope.addDir = function (e) {
+		// 走 brick 的 ic-change: src/core/directives/event.js:32 $doc.on('change','[ic-change]',_call),
+		// :41 fn.apply(this, [e]) => this 就是 select 元素, 所以这里用 $(this).val() 取值
+		let dir = $(this).val();
+		$(this).val("");            // 选完复位到占位项, 便于连续添加
 		if (!dir) return;
 		viewDate = undefined;
-		scope.imgDir = dir;
-		historyModel.add(dir);
-		scope.init(dir);
+		historyModel.add(dir);      // 登记 => 触发 change => render("history") + saveSetting + loadDirs()
+		scope.init(dir);            // init 内部会 scope.imgDir = dir 并 $imgDir.val(dir)
 	};
 
 
+	scope.on('candidates-change', function(e, event) {
+		console.log(e, event);
+		let $select = $(event.target);
+		let dir = $select.val();
+		$select.val("");            // 选完复位到占位项, 便于连续添加
+		if (!dir) return;
+		viewDate = undefined;
+		historyModel.add(dir);
+		scope.init(dir);
+	});
 
 	// 显示某个历史目录
 	scope.show = function (e, dir) {
@@ -500,31 +539,64 @@ brick.reg("mainCtrl", async function (scope) {
 	};
 
 	// ------------------------------------------------------------------------------------------------
+	// 可添加目录列表(服务端扫盘候选): 全部走 HTTP
+	// ------------------------------------------------------------------------------------------------
+
+	scope.candidates = {};
+
+	scope.loadDirs = async function () {
+		let res;
+		try {
+			res = await api.listDirs();
+		} catch (err) {
+			console.error("读取目录清单失败 =>", err);
+			return;
+		}
+		scope.candidates = res.candidates || {};
+
+		// 拼成两级下拉(optgroup = 类型, option = 月目录); 用 DOM 构建, 避免路径里的 & " 破坏 HTML
+		let $sel = $("select[name=candidates]").empty();
+		$sel.append($("<option>").val("").text("— 添加图片目录 —"));
+		Object.keys(scope.candidates).forEach((type) => {
+			let $group = $("<optgroup>").attr("label", type);
+			scope.candidates[type].forEach((dir) => {
+				$group.append($("<option>").val(dir).text(dir.split(/[\\/]+/).pop()));
+			});
+			$sel.append($group);
+		});
+
+		if (res.error) $.icMsg(res.error);
+	};
 
 	historyModel.on("change", () => {
 		scope.render("history", {
 			model: { dirs: historyModel.get2(), dir: scope.imgDir },
 		});
-		setting.refresh().set("viewer.history", historyModel.get());
+		api.saveSetting("viewer.history", historyModel.get()).catch((err) => {
+			console.error("保存 viewer.history 失败 =>", err);
+		});
+		scope.loadDirs();           // 登记/移除后刷新"可添加候选"
 	});
 
 	//////////////////////////////////////////////////////////////////////////////////////////////////////
 	// main 程序入口
 	//////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	let imgDir = setting.get("viewer.imgDir");
+	let imgDir = viewerVm.imgDir;
 	scope.imgDir = imgDir;
 
-	historyModel.init(setting.get("viewer.history") || []);
+	historyModel.init(viewerVm.history || []);
 
 	if (imgDir) {
 		scope.init(imgDir);
 	}
 
-	scope.viewerVm = setting.get("viewer");
+	scope.viewerVm = viewerVm;
 	scope.render("crop", { model: scope.viewerVm || {} }, () => {
 		scope.$elm.find("#interval").val(scope.viewerVm.interval);
 	});
+
+	scope.loadDirs();           // 首次拉"根 + 可添加候选"
 });
 
 brick.reg("viewerListCtrl", listCtrl);

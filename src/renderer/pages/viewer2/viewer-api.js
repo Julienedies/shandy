@@ -76,11 +76,36 @@ export default {
     },
 
     /**
-     * 月份目录列表(服务端读 setting.viewer.history); 本阶段客户端未使用, 留给阶段 4
-     * @returns {Promise<{list: Array}>}
+     * 目录清单: 已登记(history) + 可添加候选 + 当前根
+     * (GET /stock/viewer2/dirs -> {list, candidates, root, error?})
+     * @returns {Promise<{list: Array, candidates: Object, root: String, error?: String}>}
      */
     listDirs () {
         return request({ url: `${ BASE }/dirs` });
+    },
+
+    /**
+     * setting 全量(GET /stock/setting); 页面只取其中的 viewer 段
+     * @returns {Promise<Object>}
+     */
+    getSetting () {
+        return request({ url: '/stock/setting' });
+    },
+
+    /**
+     * 写 setting 的单个白名单字段(POST /stock/setting)
+     * 服务端白名单: viewer.root / viewer.history / viewer.imgDir / viewer.interval
+     * @param path {String} 如 'viewer.history'
+     * @param value {*}
+     * @returns {Promise<{ok, path, value}>}
+     */
+    saveSetting (path, value) {
+        return request({
+            url: '/stock/setting',
+            type: 'post',
+            contentType: 'application/json',
+            data: JSON.stringify({ path: path, value: value })
+        });
     },
 
     /**
@@ -104,6 +129,37 @@ export default {
             type: 'post',
             contentType: 'application/json',
             data: JSON.stringify(apply ? { apply: true, imgs: imgs || [] } : {})
+        });
+    },
+
+    /**
+     * 接口 8: 移图片到回收站(POST /stock/viewer2/move-to-trash)
+     * 只负责搬文件(服务端 fs); 记录的删除仍由 del() 完成(与改动前两步行为一致)
+     * @param img {String} 绝对路径
+     * @returns {Promise<{ok, from, to}>}
+     */
+    moveToTrash (img) {
+        return request({
+            url: `${ BASE }/move-to-trash`,
+            type: 'post',
+            contentType: 'application/json',
+            data: JSON.stringify({ img: img })
+        });
+    },
+
+    /**
+     * 接口 9: 标记行情(POST /stock/viewer2/mark-quotation)
+     * 干跑(apply 不传)只取目标路径供 confirm 展示; apply=true 时服务端拷图 + 改记录
+     * @param img {String} 绝对路径
+     * @param [apply] {Boolean}
+     * @returns {Promise<{ok, apply, img, distPath, copied?, record?}>}
+     */
+    markQuotation (img, apply) {
+        return request({
+            url: `${ BASE }/mark-quotation`,
+            type: 'post',
+            contentType: 'application/json',
+            data: JSON.stringify({ img: img, apply: !!apply })
         });
     }
 };

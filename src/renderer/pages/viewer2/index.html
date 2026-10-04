@@ -12,9 +12,11 @@
     <div class="box">
         <div class="field has-addons">
             <div class="control">
-                <a class="button is-primary is-medium" ic-select-path="imgDir" ic-select-dir="true" ic-select-path-on-done="onSelectImgDirDone">
-                    选择图片文件夹
-                </a>
+                <div class="select is-medium is-fullwidth">
+                    <select name="candidates" xonchange="brick.emit('candidates-change', event)" ic-change="addDir">
+                        <option value="">— 添加图片目录 —</option>
+                    </select>
+                </div>
             </div>
             <div class="control is-expanded">
                 <input class="input is-medium" style="color:red;font-weight: bold;" type="text" value="" name="imgDir">
@@ -124,7 +126,7 @@
 
                 <li ic-for="i,v in model" ic-class="{{ v.end ? 'is-end':'' }}">
                     <h5>
-                        <span class="imgTag" style="display: inline-block; min-width:42em;" url="file://{{v.f}}">{{v.f}} </span>
+                        <span class="imgTag" style="display: inline-block; min-width:42em;" url="{{ v.src }}">{{v.f}} </span>
                         <span ic-for="k,o in v.system" class="tag is-medium is-link" ic-click="onFilterByTag:{{ o && o.name }}">{{ o && o.name }}</span>
                         <!--is-dark is-black is-success is-danger is-info is-link is-warning  is-primary  -->
 
