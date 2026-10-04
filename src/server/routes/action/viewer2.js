@@ -8,6 +8,7 @@
  */
 
 import fs from 'fs'
+import path from 'path'
 
 import viewerDb from '../../helper/viewerDb'
 import viewerDir from '../../helper/viewerDir'
@@ -47,10 +48,23 @@ export default {
         res.json(result);
     },
 
-    // 月份目录列表(读 setting.viewer.history), 供客户端列月份
+    // 目录清单: 已登记(setting.viewer.history) + 可添加候选(扫 setting.viewer.root 两级) + 当前根
     dirs(req, res) {
         let list = setting.get('viewer.history') || [];
-        res.json({ list });
+        let root = setting.get('viewer.root') || 'E:\\dev\\simg';
+
+        let candidates = {};
+        let error;
+
+        try {
+            candidates = viewerDir.listCandidates(root, list);
+        } catch (err) {
+            // 根不存在/读不到: 不 500, 把原因带回页面提示(与 dir 的"目录不存在"同一口径)
+            error = err.message;
+            console.error('viewer2.dirs:', err);
+        }
+
+        res.json({ list, candidates, root, error });
     },
 
     // 列目录: 服务端 fs 列图 + 该目录【直接子级】的 DB 记录(C 回收站不算)
@@ -67,10 +81,23 @@ export default {
         try {
             // isReverse / isOrigin 语义与旧 helper.getImages 的 conf 完全一致
             // (旧的 isRefresh 是"绕过 _R 磁盘缓存", 服务端已无缓存, 直接忽略)
-            res.json(viewerDir.getDir(dir, {
+            let result = viewerDir.getDir(dir, {
                 isReverse: body.isReverse !== false,
                 isOrigin: !!body.isOrigin
-            }));
+            });
+
+            // 记录"当前目录"(取代客户端原来的 setting.refresh().set('viewer.imgDir', dir)):
+            // 只在值变化时写盘, 避免每次列目录都整份重写 setting.json;
+            // 写失败不影响本次响应 —— 目录数据已经取到了
+            if (!result.error && setting.get('viewer.imgDir') !== dir) {
+                try {
+                    setting.refresh().set('viewer.imgDir', dir);
+                } catch (e) {
+                    console.error('viewer2.dir 记录 imgDir 失败:', e);
+                }
+            }
+
+            res.json(result);
         } catch (err) {
             console.error('viewer2.dir:', err);
             res.status(500).json({ error: err.message });
@@ -137,6 +164,118 @@ export default {
         }
 
         res.json({ ok: true, apply: apply, bad: bad, removed: removed, failed: failed });
+    },
+
+    // 接口 8: 移回收站 —— <目录>/xxx.png -> <目录>/C/xxx.png
+    // 原实现 = 客户端 attach-ctrl.js 的 utils.move(Electron 本地 fs, libs/utils.js:136), 浏览器里不可用, 故搬服务端。
+    // 语义对齐 fs-extra move 的默认值: 目标已存在 => 报错不覆盖; 目标父目录不存在 => 自动建; 跨盘 => 复制 + 删源。
+    // body: { img: '<绝对路径>' }   响应: {ok, from, to} | 400 / 404 / 409 / 500
+    moveToTrash(req, res) {
+        let body = req.body || {};
+        let img = body.img;
+        if (!img || typeof img !== 'string') {
+            res.status(400).json({ error: '缺少 img 参数' });
+            return;
+        }
+        if (!fs.existsSync(img)) {
+            res.status(404).json({ error: '源文件不存在: ' + img });
+            return;
+        }
+
+        // 与客户端原算法等价: 文件名 / 目录名由 path 计算, 结果经 join 归一(反斜杠)
+        let trashPath = path.join(path.dirname(img), 'C', path.basename(img));
+
+        if (fs.existsSync(trashPath)) {
+            // fs-extra move 默认 overwrite:false => 目标存在时原实现会报错, 这里保持同一语义
+            res.status(409).json({ error: '回收站已存在同名文件: ' + trashPath, to: trashPath });
+            return;
+        }
+
+        try {
+            fs.mkdirSync(path.dirname(trashPath), { recursive: true });
+            fs.renameSync(img, trashPath);
+            res.json({ ok: true, from: img, to: trashPath });
+        } catch (err) {
+            if (err && err.code === 'EXDEV') {
+                // 跨盘: rename 失败 => 复制 + 删源(fs-extra move 的同策略)
+                try {
+                    fs.copyFileSync(img, trashPath);
+                    fs.unlinkSync(img);
+                    res.json({ ok: true, from: img, to: trashPath });
+                    return;
+                } catch (err2) {
+                    console.error('viewer2.moveToTrash(EXDEV fallback):', err2);
+                    res.status(500).json({ error: err2.message });
+                    return;
+                }
+            }
+            console.error('viewer2.moveToTrash:', err);
+            res.status(500).json({ error: err.message });
+        }
+    },
+
+    // 接口 9: 标记行情 —— 把 交易记录 / 竞价系统 下的图片复制到 目标行情 目录(日期目录名按规则改写)
+    // 原实现 = 客户端 attach-ctrl.js:40-81(utils.copy + 记录 img 改写), 浏览器里不可用, 故搬服务端。
+    // 目标路径由服务端用 node path 语义计算(与客户端原 path.normalize 同风格),
+    // 避免纯浏览器里 path 走 posix 造成斜杠风格不一致。
+    // body: { img, apply?: Boolean }
+    //   apply 不传 / false => 只算 distPath(干跑, 供客户端 confirm 展示), 不碰文件 / 记录
+    //   apply = true      => 拷图 + 改记录 img(旧记录不管, 见 VIEWER_HTTP_PLAN §9-1)
+    // 响应: {ok, apply, img, distPath, copied?, record?} | 400 / 404 / 409 / 500
+    markQuotation(req, res) {
+        let body = req.body || {};
+        let img = body.img;
+        let apply = !!body.apply;
+        if (!img || typeof img !== 'string') {
+            res.status(400).json({ error: '缺少 img 参数' });
+            return;
+        }
+
+        // 以下改写规则逐行搬自 attach-ctrl.js:43-53(含 dayDir 的取值方式, 行为与现状保持一致)。
+        // 注: 原写法 split 的正则 flags 是 img(对 split 无实际影响), 这里写成等价的 /[\\/]/。
+        let distPath = img;
+        let pathArr = img.split(/[\\/]/);
+        let dayDir = pathArr[-2];   // 与原实现一致(数组负索引恒为 undefined)
+        if (distPath.includes('交易记录') || /^\d{4}$/.test(dayDir)) {
+            let reg = /([\/\\]+)(\d{4}(?:-\d{2})?)(\1[\D]+)(\d{4}-\d{2})/;
+            distPath = distPath.replace(reg, '$1$4$3$4');
+        }
+        distPath = distPath.replace(/交易记录|竞价系统/g, '目标行情');
+
+        if (!apply) {
+            res.json({ ok: true, apply: false, img: img, distPath: distPath });
+            return;
+        }
+
+        if (!fs.existsSync(img)) {
+            res.status(404).json({ error: '源文件不存在: ' + img });
+            return;
+        }
+        if (path.normalize(img) === path.normalize(distPath)) {
+            res.status(409).json({ error: '源与目标相同, 无需复制: ' + img, distPath: distPath });
+            return;
+        }
+
+        try {
+            fs.mkdirSync(path.dirname(distPath), { recursive: true });
+            fs.copyFileSync(img, distPath);   // 与 fs-extra copy 默认(覆盖)一致
+            // 记录迁移(与客户端原 :60-73 同语义): 先按旧 img 取记录, 改 img 后 upsert
+            let viewerDB = getDB();
+            let rows = viewerDB.get(img, 'img');
+            let record = rows && rows[0];
+            let saved = null;
+            if (record && typeof record === 'object') {
+                delete record.id;
+                delete record.timestamp;
+                delete record.tradeInfo;
+                record.img = distPath;
+                saved = viewerDB.set(record);
+            }
+            res.json({ ok: true, apply: true, img: img, distPath: distPath, copied: true, record: saved });
+        } catch (err) {
+            console.error('viewer2.markQuotation:', err);
+            res.status(500).json({ error: err.message });
+        }
     },
 
     post(req, res) {

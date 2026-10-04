@@ -157,6 +157,62 @@ function listDir (dir, conf = {}) {
     return { list, bad: result.bad };
 }
 
+// 可添加的类型目录白名单(用户 2026-10-04 要求): simg 下只允许这两个类型目录里的月目录
+// 进入"添加图片目录"下拉; 其它类型(如"竞价系统", 以及 simg 里可能存在的其它杂项目录)不进候选。
+// (v3.9 曾把白名单写成多级路径并追加 X归档\X交割单学习, v3.10 已整体回退 —— 见 doc/VIEWER_HTTP_PLAN.md §11)
+// 只影响"可添加"这一路: 已登记在 history 里的目录照常显示 / 切换 / 删除。
+const CANDIDATE_TYPES = ['目标行情', '交易记录'];
+
+// 可添加的图片目录: 扫 root 下两级(<类型>/<YYYY-MM>), 只取白名单类型, 排除已在 history 里的
+// 返回 { <类型>: [月目录绝对路径, ...] }, 按月倒序(与 historyModel._group 的排序口径一致)
+// 供"添加图片目录"用(客户端原来是 @electron/remote 的系统目录对话框)
+function listCandidates (root, history) {
+    let known = new Set(history || []);
+    let result = {};
+
+    fs.readdirSync(root).forEach(function (type) {
+        if (CANDIDATE_TYPES.indexOf(type) < 0) return;      // 白名单之外的类型直接跳过
+
+        let typeDir = path.join(root, type);
+
+        try {
+            if (!fs.statSync(typeDir).isDirectory()) return;
+        } catch (err) {
+            return;                 // 单项读不到(权限/竞态)就跳过, 不影响其它
+        }
+
+        let arr = [];
+
+        try {
+            fs.readdirSync(typeDir).forEach(function (date) {
+                let dir = path.join(typeDir, date);
+                try {
+                    if (!fs.statSync(dir).isDirectory()) return;
+                } catch (err) {
+                    return;
+                }
+                if (known.has(dir)) return;
+                arr.push(dir);
+            });
+        } catch (err) {
+            return;
+        }
+
+        if (!arr.length) return;
+
+        arr.sort(function (a, b) {
+            let f = function (s) {
+                return s.split(/[\\/]+/).pop().replace('-', '.') * 1 || 0;
+            };
+            return f(b) - f(a);
+        });
+
+        result[type] = arr;
+    });
+
+    return result;
+}
+
 export default {
 
     // 目录清单 + 该目录(含子目录)全部 DB 记录的 map
@@ -193,6 +249,7 @@ export default {
     },
 
     listDir,
+    listCandidates,
     getImgKey
 };
 
