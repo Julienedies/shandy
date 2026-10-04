@@ -37,7 +37,7 @@ const entryJs =
   glob.sync(
     path.join(
       context,
-      "renderer/pages/+(stock|monitor|memo|note|note2|rp|rp2|system2|tags2|_test)/**/main.js"
+      "renderer/pages/+(stock|monitor|memo|note|note2|rp|rp2|system2|tags2|viewer2|_test)/**/main.js"
     )
   ) || [];
 
@@ -65,6 +65,15 @@ const plugins = [
 		__VUE_PROD_DEVTOOLS__: JSON.stringify(false), // 生产必须false
 		__VUE_PROD_HYDRATION_MISMATCH_DETAILS__: JSON.stringify(false),
 	}),
+	// web 构建条件替换: libs/utils(Node/Electron 实现) -> libs/utils.web.js(浏览器实现)
+	// 原因: viewer2 经 js/common.js 与 viewer2/*-ctrl.js 引用 libs/utils, 其顶层 os / electron /
+	//       @electron/remote / shelljs 在 target=web 下必坏; 替换后 Electron 端(renderer 构建)完全不受影响。
+	// 注: 用 NormalModuleReplacementPlugin 而非 resolve.alias —— 页面里是相对路径 import('../../../libs/utils'),
+	//     alias 对相对请求不生效。
+	new webpack.NormalModuleReplacementPlugin(
+		/(?:^|[\\/])libs[\\/]utils(?:\.js)?$/,
+		path.resolve(context, "libs/utils.web.js")
+	),
 	new WebpackManifestPlugin(),
 
 	new CleanPlugin([`dist/web`], {
@@ -193,7 +202,11 @@ const frontConfig = {
   externals: [
     'electron',
     ...Object.keys(dependencies || {}).filter(
-      (d) => !whiteListedModules.includes(d)
+      // babel-polyfill 例外: viewer2/main.js 有 `import "babel-polyfill"`(全仓库唯一有效 import)。
+      // 若走 externals, target=web 会生成对全局变量 `babel-polyfill` 的引用(实为减法表达式),
+      // 浏览器里会抛 ReferenceError: babel is not defined。
+      // 排除后它被正常打包进 viewer2 的 chunk; renderer 构建的 externals 在 renderer.config.js, 不受此行影响。
+      (d) => !whiteListedModules.includes(d) && d !== "babel-polyfill"
     ),
     // 主要是为了解决web环境和renderer环境构建兼容性问题
     {
