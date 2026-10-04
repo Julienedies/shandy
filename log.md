@@ -391,3 +391,369 @@ libs/x-dob.js 按要求保留(不删): 已 git restore 回 HEAD 版本(零引用
 - 本条目不构成授权: 后续(无参响应生成方式优化 / 时间戳类型统一 / 打包 extraResources 等)动手前
   仍需按 .clinerules 提交待改文件清单 + diff 并获二次确认
 
+已完成(文档): 把 viewer2 改 HTTP 的"现阶段进度"写进两份 plan 文档 + 本日志, 免得下次会话从零核查
+受影响文件: doc/VIEWER_HTTP_PLAN.md(新增 §7.0 + §11 变更记录 v3.2), doc/viewer2_web_compat_plan.md(新增 §9 + §8 变更记录 1 行), log.md(本条目)
+- 起因: 长会话上下文被压缩后, "上一轮做到哪、还剩什么没做"没有留痕, 每次都要把代码重新读一遍; 用户要求按现阶段完成情况更新 doc
+- 快照内容(每条都带 文件:行 证据, 本轮逐条核过):
+  * 阶段 1 服务端骨架 = 部分: 接口 2/3 已落地, 但存储是 SQLite(不是原计划的 jodb 单例); 接口 4/11(/stock/setting)
+    与静态路由 12(/img/) 未做
+  * 阶段 2 viewer2 读路径 = 已完成: main.js:19 import viewer-api / :420 loadDirData -> api.getDir / :78 api.getSystem2;
+    viewer2/helper.js 与 viewer2/viewer-db.js 均已删除, 页面里已无 fs / jodb / _V 抄写(仅 :372 留了一句对照注释)
+  * 阶段 3 viewer2 写路径 = 部分: attach-ctrl 记录侧(:12 import api, :60 getOne, :68 upsert, :92 del)与 clean(main.js:108-150)
+    已走 HTTP; 未做: 月目录下拉(index.html:15 仍 ic-select-path, viewer-api.js:82 的 listDirs() 零调用)、
+    setting 读写(main.js:95 interval / :464 imgDir / :508 history 写, :515/:518 读)、接口 9 mark-quotation
+    (attach-ctrl.js:56 utils.copy / :90 utils.move)
+  * 阶段 4 viewer 老页同套改造 = 未开始: viewer/main.js:445 fs.existsSync / :451 helper.getImages / :455 getViewerCacheJo /
+    :545 helper.renameByOcr / :28 import helper2 全在(行号本轮已逐个核过)
+  * "真浏览器能跑" 未达成: web.config.js:36-42 的 entry 不含 viewer2; viewer2/index.html:127 仍 url="file://{{v.f}}";
+    list-ctrl.js:7 / attach-ctrl.js:9,11 仍 import libs/utils(+path)
+  * viewer2/helper2.js 已成死文件(全库无 import, 唯一命中是 viewer2/main.js:102 的一句注释)
+- 同轮一并钉住的接口 10 落地契约: POST /stock/viewer2/clean —— {} 干跑 / {apply:true,imgs:[...]} 只删清单 /
+  {apply:true} 兜底全表; 配套新增 viewerDb.getImgs()(绕开 rowToRecord 与 10 万次 JSON.parse);
+  坑: 遮罩必须在 confirm() 之前清(finally 里 $.icClearLoading()), 否则确认框背景蒙灰
+- 写法: 两处快照都显式写了"本节只记录已落地事实, 不构成新授权", 防止后续会话把进度当成"下一步已获同意"
+验证: 文档自身的可核项已核 —— 落盘后回读确认(§7.0 / §11 v3.2 / §9 / §8 均在预期位置);
+  换行 VIEWER_HTTP_PLAN.md CRLF=362 LF_only=0(363 行), viewer2_web_compat_plan.md CRLF=241 LF_only=0(241 行), log.md 追加前 393 行纯 CRLF
+  ⚠️ 本轮只读代码 + 写文档: 未跑构建、未运行应用 ⇒ 快照里的"已完成" = "代码已写成 HTTP 版", 不等于"端到端实测通过";
+  renderer 侧改动进没进 dist 仍以用户实测为准
+- 未动: src/ 下任何源码, .build/webpack/* 任何配置, .user/ 下任何数据
+- 本条目不构成授权: 快照列出的未做项(setting 走 HTTP / 月目录下拉 / /img/ 收窄路由 + index.html 的 src / web entry /
+  阶段 4)动手前仍需按 .clinerules 提交待改文件清单 + diff 并获二次确认
+
+已完成(文档): 钉死"viewer2 = viewer 的平行替代开发"这条范围口径 + 把改造清单收拢到 viewer2
+受影响文件: doc/VIEWER_HTTP_PLAN.md(新增 §0.1 与 §0-6; §7 阶段 4 改写为"viewer 退役"; §9-3 同步; §11 +v3.3), doc/viewer2_web_compat_plan.md(§8 +1 行引用 §0.1), log.md(本条目)
+- 口径(用户 2026-10-04 明确): 要改造的是 viewer 这个功能; viewer2 是它的平行替代开发版 ——
+  直接在 viewer/ 上改造会打断日常使用, 所以新实现全部先在 viewer2/ 里做, 这段期间 viewer/ 一行不动、继续可用;
+  整个改造清单围绕 viewer2/ 来做(哪些完成/待做一律看 §7.0 快照);
+  viewer2 完成 HTTP 彻底改造后, viewer 即可退场 —— 关闭或删除其相关接口(routes/action/viewer.js、route.js 老 viewer 组)
+  与页面入口, 因为 viewer2 已经平行替代了它
+- 落盘内容: §7 阶段 4 由"viewer 页面按同一套改"改写为"viewer 退役(关/删老接口与入口, 具体范围含 viewer/ 目录本身, 动手前再定)";
+  §9-3 由"阶段 4 之前一行不动"改为"平行开发期间不动 + 完成后可关/删"; §0 新增第 6 条(每次有进展后更新 §7.0 / §11 / 本日志)
+- 诚实记录: 本轮我先把用户"viewer/ 是旧功能, 不用管它"误读成"永不改造", 据此提过"作废阶段 4"的改法 —— 方向错了,
+  已撤回且未落盘; 正解 = "改造对象仍是 viewer 功能, viewer2 是它的平行替代实现", 文档旧记载(阶段 4 / §9-3)方向本来就是对的
+- 工作约定(用户本次要求): 每次完成后都要更新相关文档 ⇒ 以后每轮收尾固定更新 §7.0 快照 + §11 变更记录 + 本日志
+- 未动: src/ 下任何源码, .user/ 下任何数据; 本轮只改 3 份 doc
+- 本条目不构成授权: 下一步动作(setting 走 HTTP / 月目录下拉 / /img/ 收窄路由 + index.html 的 src / web entry)动手前
+  仍需按 .clinerules 提交待改文件清单 + diff 并获二次确认
+
+已完成(文档): 核实并纠正"阶段 5 换 better-sqlite3"的过期记载 —— 该阶段主体早在 2026-10-02 就已完成
+受影响文件: doc/VIEWER_HTTP_PLAN.md(§7 阶段 5 改写 / §9-4 同步 / §1 +注记 / §7.0 快照 +第 5 行 / §11 +v3.4), doc/viewer_db_plan.md(状态行), log.md(本条目)
+- 起因(用户 2026-10-04): "换 better-sqlite3 这个已经完成了啊" —— 对的, 文档把已完成的阶段写成了待做
+- 核实证据(读代码 + 实测; 未跑构建、未运行应用):
+  * 库 .user/shandy.db = 34,574,336 B, mtime 2026-10-04 02:16, 含 -wal/-shm => 在用
+  * 读层 src/server/helper/viewerDb.js:1-6 文件头 = "纯 SQLite(.user/shandy.db)", :96 require('better-sqlite3')
+  * 迁移脚本 scripts/migrations/001_viewer.schema.sql + 001_viewer_from_json.js(2026-10-02 15:49/15:51)
+  * DB 版 action src/server/routes/action/viewer2.js, routes/route.js:114-118 已注册 dirs/dir/clean
+  * doc/viewer_db_plan.md: 107,861 行 / 1.22s / 逐条比对 0 处不一致; 决定 2/3 => viewerMap 不建表(算法不可 SQL 化), 只改数据源
+  * _V: src/ 下只剩老 renderer/pages/viewer/helper.js:92 与老 routes/action/viewer.js 在用; viewer2 已不用
+    (routes/action/viewer2.js:57 注释"取代客户端原来的 helper.getImages() + helper.getViewerCacheJo()")
+- 结论: 阶段 5 三项 = ①换实现 已完成; ②派生层改 SQL 已决策不做; ③_V 评估有结论(删除取决于阶段 4);
+  验收三条(契约不变 + renderer 零改动 / 迁移校验 / viewer.json 保留)均满足
+- 未关闭遗留: 打包缺 .node(build.files 只有 dist/**/*, better-sqlite3 被 externals 放行 => exe 里没有它,
+  需 extraResources / asarUnpack); 另 viewer.json mtime 2026-10-03 16:18 晚于导入 => 推断老 viewer 仍在写它(阶段 4 处理)
+- 未动: src/ 下任何源码, .user/ 下任何数据; 本轮只改 2 份 doc + 本日志
+- 本条目不构成授权: 下一步(打包 .node / setting 走 HTTP / 月目录下拉 / /img/ 收窄路由 / web entry / 阶段 4)
+  动手前仍需按 .clinerules 提交待改文件清单 + diff 并获二次确认
+
+已完成(规则): 把"收尾自己记 + 预授权范围"写进 .clinerules 与 AGENTS.md(新增 §6)
+受影响文件: .clinerules(+§6), AGENTS.md(+§6), log.md(本条目)
+- 起因(用户 2026-10-04): "每次完成了某项任务, 把要做的和完成情况自己记到文档里, 不要每次会话都没上下文, 不要我提醒 —— 这个是不是要记到 .clinerules"
+- 回答: 是, 且两个文件必须同改(AGENTS.md:3 自述与 .clinerules 内容一致, 只改一个会分叉);
+  但单靠 .clinerules 不足以"总是记得"(长会话上下文压缩后仍可能丢) => 规则写成"可执行动作 + 固定落点 + 固定时机",
+  并加一条"开场先读进度快照"
+- 已落盘的 §6 要点:
+  * 触发: 一轮任务落盘后自动记录, 不等用户提醒
+  * 落点: ① 进度/计划文档(本项目 = doc/VIEWER_HTTP_PLAN.md 的 §7.0 快照 + §11 变更记录); ② log.md 追加一条;
+    ③ 无进度文档则先建一份(建新文件仍按 §3 请示)
+  * 记录必须含四态: 已完成(带证据 文件:行 / 实测值) / 进行中 / 未做 / 下一步(标注未获授权);
+    禁用"计划 / 建议"冒充"已完成"; 推断标【推断】
+  * 开场: 除复述规则(§0)外, 先读进度快照与 log.md 末尾, 再问用户本会话做什么
+  * 预授权(刻意写窄): 仅限"写进度文档 + log.md"与"读 doc/** 计划/进度文档 + log.md";
+    其余(src/**、.build/**、.user/**、package.json、git 操作)仍按 §1/§3 逐次请示
+    => 这条预授权正是为了解开 §1「默认只对话」与"不用提醒"之间的冲突
+  * §4 仍有效: 用户说"停 / 别记了"立即停记, 不做补记
+- 诚实边界: 不能保证 100% 记得(长会话压缩、判断失误); 漏了请直接说"补记", 不得拿"我以为记过"当理由;
+  可靠性靠三层 = 规则文件加载 + 开场读快照 + 每轮结尾主动报告"已完成 / 未完成 / 下一步"
+- 本轮未做(已建议、未落盘): doc/VIEWER_HTTP_PLAN.md §0 第 6 条由"本项目专属要求"改为引用通用 §6(避免两处措辞漂移)
+- 未动: src/ 下任何源码, .user/ 下任何数据; 本轮只改 2 份规则文件 + 本日志
+- 本条目不构成授权: 下一步(viewer 阶段 3 收尾 / 阶段 5 打包缺 .node / 阶段 4 viewer 退役等)
+  动手前仍需按 .clinerules 提交待改文件清单 + diff 并获二次确认
+
+进行中(方案): "以后如何添加月目录" 的方向已确认 = 我提的 1+2 合并(服务端扫盘列候选 + setting 端点)
+- 用户 2026-10-04 原话: "月目录本来就是从客户端添加的, 目前是可以使用, 但以后添加目录怎么办" => 我摆出 4 条路后, 用户: "你说的 1+2, 基本能解决问题"
+- 现状(文档已记证据, 未重读源码): 按钮 viewer2/index.html:15 用 ic-select-path; 该指令只在 renderer/js/common.js:11-31 注册(内部 utils.selectDir() -> @electron/remote dialog);
+  选完写 setting.viewer.history(viewer2/main.js 约 :508); 浏览器下该按钮 = "点了静默无效的普通 div"(viewer2_web_compat_plan.md §2.2-8 / §2.4)
+- 为何现在要定: VIEWER_HTTP_PLAN.md §2-10 / §9-2 把 history 的写入"顺延到阶段 4 再定"; viewer2_web_compat_plan.md §4-7 标为"最关键"待定,
+  并警示"添加目录是写 history 的唯一入口, 砍掉必须有替代入口"
+- 方向(仅方向, 未落代码): ① 服务端扫盘列出"磁盘存在但未登记"的候选, 浏览器点选登记; ② 新增 GET/POST setting 端点(§4-7 (a)); 二者合并
+- 硬约束【推断 + 一般性知识】: 纯浏览器拿不到任意本地绝对路径(webkitdirectory 只给相对路径, 不给盘符) => "添加任意盘符目录"不可行, 只能"从服务端可枚举的候选里选";
+  文档 §1.1 已记"当前月目录全部挂在 E:\dev\simg 下"(用户确认) => 该方向的前提成立
+- 未核实(4 条, 待读码): ① 老"添加目录"是否含创建物理目录(mkdir); ② viewer2/main.js :463 / :508 两处 set 除 history 外还改什么;
+  ③ 已落地的 GET /stock/viewer2/dirs 是读 setting.history 还是扫盘; ④ setting.viewer 字段结构 + libs/setting.js 的 __dirname 风险(§8-2)
+- 待定(需用户拍板): 写入口粒度 = 通用 POST /stock/setting(§4-7 (a) 原文) 还是 最小权限 POST /stock/viewer2/dirs(只增删 history)
+- 下一步(未获授权): 先读 5 处源码核清上述 4 条 => 再按 .clinerules §3 交"待改文件清单 + 每处改什么/为什么 + diff", 二次确认后才落盘;
+  本轮已向用户请示读文件许可, 用户尚未回答(他先回答了方向)
+- 未动: src/ 下任何源码, .user/ 下任何数据; 本条为事实记录, 不构成编码授权
+
+已完成: "以后如何添加/移除月目录" 落盘 —— 用户 2026-10-04 明确批准(原话: "全部同意: 按这 7 个文件落盘")
+受影响文件: src/server/routes/action/setting.js(新建), src/server/routes/route.js(+import +2 路由行), src/server/helper/viewerDir.js(+listCandidates),
+  src/server/routes/action/viewer2.js(dirs 扩展 + dir 新增副作用), src/renderer/pages/viewer2/viewer-api.js(+getSetting/saveSetting),
+  src/renderer/pages/viewer2/main.js(5 处 setting.* 全改 HTTP + addDir/loadDirs/setRoot), src/renderer/pages/viewer2/index.html(根输入框 + 候选区),
+  doc/VIEWER_HTTP_PLAN.md(§3.1 落地契约 / §7.0 第 1·3 行 + 新小节 / §9-2 / §11 v3.5), log.md(本条目)
+- 起因: 浏览器里没有 fs => viewer2 的"添加图片目录"(index.html:15 走 ic-select-path -> @electron/remote dialog)与 3 处本地 setting 写全部失效;
+  用户口径: 根只有一个且可改(当前 E:\dev\simg), 根下目录可登记/移除(移除只摘 history), imgDir 记录移交服务端, 两级扫盘(<类型>\<YYYY-MM>), 根做输入框 UI
+- 已完成(证据 文件:行):
+  * 新建 routes/action/setting.js: 白名单 viewer.root/history/imgDir/interval(:21), validate()(:24-49), get(:54 = setting.refresh() 后返回 setting.get() 全量),
+    post(:60 = 校验通过后 setting.refresh().set(path, value)); root 校验"存在且是目录"; 非白名单/非法值 => 400 {error}, 写异常 => 500
+  * route.js:29 import appSetting; :129-130 注册 GET/POST /stock/setting
+  * helper/viewerDir.js:163 listCandidates(root, history)(两级扫描 + 排除已登记 + 按月倒序), :244 导出
+  * action/viewer2.js:51-66 dirs() => {list, candidates, root, error?}(root 缺省 'E:\dev\simg' :53; 根读不到时带 error 且不 500);
+    :88-97 dir() 新增副作用: 列目录成功且值变化才写 setting.viewer.imgDir(写失败只 console.error, 不影响本次响应)
+  * viewer-api.js:91 getSetting / :102 saveSetting; listDirs() 的 JSDoc 改为 {list, candidates, root, error?}
+  * viewer2/main.js: 删 import setting(原 :21) 与顶层 brick.set("ic-viewer-interval")(原 :48); mainCtrl 内 :91-100 改为 await api.getSetting() 后再 brick.set;
+    :106 interval 改 api.saveSetting; :477 删 imgDir 本地写; :485 onSelectImgDirDone -> addDir(data-dir 取值); :518-560 新增 loadDirs/setRoot + change 回调改 HTTP + 回调末尾 loadDirs();
+    :566-580 入口改用 viewerVm(来自 GET /stock/setting) + 首次 loadDirs()
+  * viewer2/index.html:15-29 系统对话框按钮 -> "图片根目录" input[name=root] + 保存按钮(ic-click=setRoot) + "当前目录" input[name=imgDir];
+    :99-106 新增"可添加候选"区(ic-tpl=candidates, ic-click=addDir, data-dir)
+- 验证(只读; 未跑构建/未起服务/未开页面):
+  grep "setting.(refresh|get|set)(" 在 renderer/pages/viewer2 下 0 命中;
+  onSelectImgDirDone 仅剩老 viewer/main.js:503 + viewer/index.html:15 + 本文件 :485 的注释; "ic-select-path" 在 viewer2 下 0 命中;
+  listCandidates 3 命中(定义 :163 / 导出 :244 / 调用 action/viewer2.js:59); /stock/setting 服务端注册 :129-130 + 客户端调用 viewer-api.js:104;
+  逐行复核 main.js :85-112 / :470-500 / :540-585 与 index.html :94-110(并把候选区正则从 4 个反斜杠改回与 :95 一致的 2 个)
+- 行为变化(主动暴露): ① Electron 里"选择图片文件夹"按钮消失(换成 根 + 候选列表); ② POST /stock/viewer2/dir 由纯读变带副作用
+  (多端同开以最后一次请求为准, 未加锁); ③ 新增 setting 字段 viewer.root(缺省仅代码 fallback, 不自动写盘);
+  ④ viewer2 不再写本地 setting, 老 viewer 页面仍读写同一份 .user/setting.json(经 refresh 可见新值)
+- 风险(未放大): jsono._save() 仍是直接覆盖写(原子写停用, src/libs/jsono.js:248-254, 不产生 .bak) =>
+  写入瞬间断电/崩溃可能截断 setting.json; 本端点与改动前客户端写是同一条路径, 未新增风险; 但它是该文件唯一的 HTTP 写入口, 故白名单收窄
+- 未做(本轮范围外, 未获授权): /img/ 收窄路由; web 构建 entry(.build/webpack/web.config.js:36-42); viewer2 列表的 url="file://{{v.f}}";
+  list-ctrl.js:7 / attach-ctrl.js:9,11 的 libs/utils(+path); main.js:22 import utils(疑似已无使用, 未核实故未动); 接口 9 mark-quotation;
+  构建 / 起服务 / 页面走查等运行验证
+- 未动: .user/ 下任何数据; package.json; git; 老 renderer/pages/viewer/** 一行未动
+- 本条目不构成授权: 下一步(运行验证 => /img/ 收窄 => web entry => 接口 9 => 阶段 4 viewer 退役)动手前
+  仍需按 .clinerules §3 提交待改文件清单 + diff 并获二次确认
+
+已完成(v3.6 UI 二次改版): 用户 2026-10-04 要求"图片根目录不用在当前页面显示和修改; 这个位置替换成 select, 放可添加目录列表",
+  批准 diff 后落盘(用户答: "同意: 按此 diff 落盘(含服务端零改动 + 文档同步)")
+受影响文件: src/renderer/pages/viewer2/index.html(:13-24 改, :91-99 删块), src/renderer/pages/viewer2/main.js(:485-493, :518-546),
+  doc/VIEWER_HTTP_PLAN.md(§7.0 第 3 行 + 落地小节 + §11 v3.6), log.md(本条目)
+- 已完成(证据 文件:行):
+  * index.html:13-24 = 原"选择图片文件夹"按钮位置改为 **可添加目录下拉** <select name="candidates" ic-change="addDir">(静态占位 option "— 添加图片目录 —");
+    同行右侧保留原 input[name=imgDir](当前目录); 上一轮加的候选区块(ic-tpl="candidates")在 :91-99 整块删除
+  * main.js:485-493 addDir: $(this).data("dir") -> $(this).val(), 并加 $(this).val("") 选完复位(便于连续添加)
+  * main.js:518-546 loadDirs: 删 scope.root(:522) 与 $("input[name=root]").val()、scope.render("candidates", ..);
+    改为 :534-543 用 DOM 构建 optgroup(类型)/option(月目录) 填 select(避免路径里的 & " 破坏 HTML);
+    原 :540-550 setRoot 整段删除
+- 服务端: 零改动(viewer.root 仍在 POST /stock/setting 白名单内, 页面只是不暴露改根入口)
+- 验证(只读; 未跑构建/未起服务/未开页面): 全库 grep => src/ 下 setRoot / scope.root / input[name=root] / ic-tpl="candidates" 均 **0 命中**;
+  命中仅见于 log.md 与 doc/VIEWER_HTTP_PLAN.md 的历史记录(本轮已就地加注 v3.6);
+  index.html:13-24 / main.js:485-493 / :518-546 逐行复核(select 的 name+ic-change、optgroup 拼装、复位逻辑);
+  落盘期间用只读 PowerShell 打印该段真实字符(确认 index.html 原文是 dir.split(/\\+/g), 2 个反斜杠)才匹配成功
+- 行为变化: 页面不再显示/修改根; 添加目录 = 下拉选一项 => 登记进 history + 立即展示 + 下拉自动复位
+- 未做(未获授权): 运行验证(未跑 npm run start / 未构建 / 未打开页面); /img/ 收窄路由; web 构建 entry; 接口 9; 阶段 4 viewer 退役
+- 未动: .user/ 下任何数据; package.json; git; 服务端文件; 老 renderer/pages/viewer/**
+- 本条目不构成授权: 下一步(运行验证 => 按反馈微调 => 其余阶段)动手前仍需按 .clinerules §3 请示 + 二次确认
+
+已完成(v3.7 恢复 addDir): 用户 2026-10-04 报"我不小心删除了 addDir 这个回调函数, 你再添加一次"
+  落法澄清: 首次按"替换 scope.on 段"提交 diff 被用户拒(edit denied); 追问后用户选定
+  "保留 scope.on(...) 那段不动, 在它上方另加 scope.addDir(两个并存)"
+受影响文件: src/renderer/pages/viewer2/main.js(仅 +12 行: :489-498 新增 addDir; 其后行号整体 +12),
+  doc/VIEWER_HTTP_PLAN.md(§7.0 第 3 行行号更正 + §11 v3.7), log.md(本条目)
+- 已完成(证据 文件:行):
+  * main.js:489-498 新增 scope.addDir = function (e) { let dir = $(this).val(); $(this).val(""); if (!dir) return;
+    viewDate = undefined; historyModel.add(dir); scope.init(dir); }; (带 2 行注释说明取值依据)
+  * main.js:501-510 原 scope.on('candidates-change', function(e, event) { console.log(e, event); ... }) **原样保留**(用户要求)
+  * viewer2/index.html **一行未改**: :16 仍是
+    <select name="candidates" xonchange="brick.emit('candidates-change', event)" ic-change="addDir">
+  * 行号漂移(实测): show :513, remove :527, loadDirs :538-560(下拉构建 :549-557), historyModel.on("change") :562-570, 入口 :576-590
+- 为什么 addDir 用 $(this).val(): brick/src/core/directives/event.js:17 默认事件表 click,change,dblclick,focus,hover **含 change**;
+  :32 $doc.on('change','[ic-change]',_call) 是 document 委托(故运行时重建 option 不影响绑定);
+  :41 fn.apply(this,[e]) => this 就是触发元素(select); viewer2 未设置 ic-event.extend, 走默认值
+- 为什么不写 scope.imgDir = dir: main.js:424-429 scope.init 内已做(dir = dir || scope.imgDir; scope.imgDir = dir; $imgDir.val(dir))
+- 为什么保留 scope.on 那段不会崩: brick/src/core/controllers.js:54-57 scope 原型确实挂了 on/emit(转 eventManager)
+- 已知(用户知情并选择保留): index.html:16 的 xonchange 既非标准属性也非 brick 指令 => brick.emit('candidates-change')
+  永不执行 => main.js:501 的 scope.on 回调查当前是死代码; 若将来要让那条路生效, 需把 xonchange 换成 onchange(未验证)
+- 验证(只读; 未跑构建/未起服务/未开页面): 读回 main.js:482-516(插入点+上下文) 与 :530-600(漂移后行号);
+  grep 'ic-change="addDir"' => src 下仅 index.html:16 一处
+- 未做(未获授权): 运行验证(npm run start / 构建 / 打开页面); /img/ 收窄路由; web 构建 entry; 接口 9; 阶段 4 viewer 退役
+- 未动: .user/ 下任何数据; package.json; git; 服务端文件; 老 renderer/pages/viewer/**
+- 本条目不构成授权: 下一步(运行验证 => 按反馈微调 => 其余阶段)动手前仍需按 .clinerules §3 请示 + 二次确认
+
+
+已完成(v3.8 候选目录白名单): 用户 2026-10-04 要求"simg 目录下只允许'目标行情'和'交易记录'2 个目录下的目录可以添加"
+- 落法: 用户选方案 A(服务端过滤, 客户端零改动), 并允许先跑一条只读命令列 E:\dev\simg 顶层核对类型名
+- 受影响文件: src/server/helper/viewerDir.js(仅此 1 个文件, +7 行: :160-162 注释, :163 常量 CANDIDATE_TYPES,
+  :165 注释同步, :173 过滤行); doc/VIEWER_HTTP_PLAN.md(§7.0 第 3 行 + 新增"候选目录白名单(v3.8)"小节 + §11 v3.8); log.md(本条目)
+- 已完成(证据 文件:行):
+  * viewerDir.js:163 const CANDIDATE_TYPES = ['目标行情', '交易记录'];
+  * viewerDir.js:173 if (CANDIDATE_TYPES.indexOf(type) < 0) return;  // 白名单之外的类型直接跳过
+  * 客户端零改动: main.js:546 scope.candidates = res.candidates || {};  :551-557 按其 key 拼 optgroup
+- 核对(只读 Get-ChildItem -Directory 'E:\dev\simg'): c / cc / shell / X归档 / 交易记录 / 新建文件夹 / 新建文件夹 (2) / 目标行情 / 竞价系统
+  => 白名单字面名 目标行情 / 交易记录 与磁盘完全一致(无空格/后缀)
+- 验证(实测, 非推断): 内存内用 @babel/core 转译真实 viewerDir.js(仅把 import viewerDb 换成 stub) + 真实调用
+  listCandidates('E:\dev\simg', []) => types=["交易记录","目标行情"], counts={"交易记录":88,"目标行情":100}
+  (即 竞价系统 / X归档 / 新建文件夹 / c / cc / shell 全部被挡掉)
+- 行为变化(主动暴露): ①下拉只可能剩这两个 optgroup; ②已登记在 viewer.history 的目录(含非白名单类型)照常显示/切换/删除,
+  但把非白名单目录从历史里删掉后无法再从下拉加回; ③白名单硬编码在 helper 常量里(不随 setting 变化), 且按【目录名】匹配
+  (若将来 setting.viewer.root 改到别处, 仍要求该处存在同名类型目录才会出现在候选里)
+- 未做(未获授权): 未跑 npm run start / 未跑 webpack 构建 / 未打开页面手点; /img/ 收窄路由; web 构建 entry; 接口 9; 阶段 4 viewer 退役
+- 未动: .user/ 下任何数据; package.json; git; 客户端文件(main.js / index.html 一行未动); 老 renderer/pages/viewer/**
+- 本条目不构成授权: 后续(运行验证 => 按反馈微调 => 其余阶段)动手前仍需按 .clinerules §3 请示 + 二次确认
+
+
+已完成(v3.9 候选白名单支持多级路径 + 追加 X归档\X交割单学习): 用户 2026-10-04 澄清"要加的不是 X归档 整层,
+而是 E:\dev\simg\X归档\X交割单学习"(上一条不完整), 并选择"按 diff 落盘(optgroup 显示: 目标行情 / 交易记录 / X交割单学习)"
+- 受影响文件: src/server/helper/viewerDir.js(仅此 1 个文件, 3 处: :160-165 注释+常量, :174-175 循环头, :209 返回 key);
+  doc/VIEWER_HTTP_PLAN.md(§7.0 白名单小节改写 + §11 追加 v3.9); log.md(本条目)
+- 已完成(证据 文件:行):
+  * viewerDir.js:165 const CANDIDATE_TYPES = ['目标行情', '交易记录', path.join('X归档', 'X交割单学习')];
+  * viewerDir.js:174-175 CANDIDATE_TYPES.forEach(function (rel) { let typeDir = path.join(root, rel);
+    (由"扫 root 一层 + 按类型名过滤"改为"逐个白名单路径取其直接子目录")
+  * viewerDir.js:209 result[path.basename(rel)] = arr;  // key = 最后一段目录名 => optgroup 标签
+  * 客户端零改动(main.js / index.html 一行未动); 服务端其它文件零改动
+- 结构依据(读 .user/images.json 实测): E:\dev\simg\X归档\X交割单学习\<子目录>\*.png
+  (佛山佬峰 / X爱学习的人 / X退学炒股 / rxybgb ...); 另 .user/viewer/_Users_j_截图_X归档_X交割单学习_X退学炒股.json 是老 mac 路径
+- 验证(实测, 非推断): 内存内用 @babel/core 转译真实 viewerDir.js(仅把 import viewerDb 换成 stub) + 真实调用
+  listCandidates('E:\dev\simg', []) => types=["目标行情","交易记录","X交割单学习"],
+  counts={目标行情:100, 交易记录:88, X交割单学习:6}(X归档 的其它子目录 / 竞价系统 / c / cc / shell 全部未进候选)
+- 行为变化(主动暴露): ①下拉 optgroup 顺序改为按白名单(目标行情 -> 交易记录 -> X交割单学习), 不再按盘上目录顺序;
+  ②白名单项由"类型名"变为"相对 root 的路径", 支持任意层级; ③optgroup 标签取路径最后一段 => 显示 X交割单学习
+- 已知遗留(既有逻辑, 非本次引入): X退学炒股\2018-09-交割单-1.png 这类文件名不含"日期+上午/下午+时分秒",
+  viewerDir.js:42-54 supplement() 正则不匹配 => 进 bad 被跳过(历史数据本来就是 c: null) => 该子目录打开后可能 0 项
+- 未做(未获授权): 未跑 npm run start / 未跑 webpack 构建 / 未打开页面手点; /img/ 收窄路由; web 构建 entry; 接口 9; 阶段 4 viewer 退役
+- 未动: .user/ 下任何数据; package.json; git; 客户端文件; 老 renderer/pages/viewer/**
+- 本条目不构成授权: 后续(运行验证 => 按反馈微调 => 其余阶段)动手前仍需按 .clinerules §3 请示 + 二次确认
+
+
+已完成(v3.10 撤回 v3.9: 白名单去掉 X归档\X交割单学习): 用户 2026-10-04 表示"旧的都不要了,
+E:\dev\simg\X归档\X交割单学习 这个白名单目录也不需要了", 并选择"只回退 viewerDir.js, index.html 不动"
+- 受影响文件: src/server/helper/viewerDir.js(3 处, 回退到 v3.8 原状);
+  doc/VIEWER_HTTP_PLAN.md(§7.0 白名单小节改写为"现状/撤回原因/v3.9 存档/副作用"; §11 追加 v3.10); log.md(本条目)
+- 已完成(证据 文件:行):
+  * viewerDir.js:163 const CANDIDATE_TYPES = ['目标行情', '交易记录'];  (去掉 path.join('X归档','X交割单学习'))
+  * viewerDir.js:174-175 fs.readdirSync(root).forEach(function (type) { if (CANDIDATE_TYPES.indexOf(type) < 0) return;
+  * viewerDir.js:209 result[type] = arr;  (不再用 path.basename(rel))
+  * index.html 一行未动(用户明确要求): :93 硬编码 ['X交割单学习','目标行情','交易记录'] 保留
+- 验证(实测, 非推断): 内存内用 @babel/core 转译真实 viewerDir.js(仅把 import viewerDb 换成 stub) + 真实调用
+  listCandidates('E:\dev\simg', []) => types=["交易记录","目标行情"], counts={交易记录:88, 目标行情:100}(= v3.8 状态)
+- 回退原因(用户表态): 非标名老图(如 X退学炒股\2018-09-交割单-N.png)不再处理 —— 它们不含"日期+上午/下午+时分秒",
+  supplement() 解析失败 => 整目录进 bad; 且 v3.9 加的多级路径能力已无使用方
+- 未做/不做(用户表态 + 未获授权): 未删任何文件(.png) / 未删 .user/images.json 或 .user/viewer/*.json 记录 / 未删 DB 行;
+  history 里若已登记 X归档\X交割单学习\... 未清理(写 setting.json 需单独授权);
+  未跑 npm run start / 未跑 webpack 构建 / 未打开页面手点; /img/ 收窄路由; web 构建 entry; 接口 9; 阶段 4 viewer 退役
+- 未动: .user/ 下任何数据; package.json; git; 客户端文件; 老 renderer/pages/viewer/**
+- 本条目不构成授权: 后续(若要清理 history / 跑运行验证 / 其余阶段)动手前仍需按 .clinerules §3 请示 + 二次确认
+
+
+已完成(v3.11: viewer2 图片地址改走 HTTP, 复用 /file/?path=; 取消接口 12 /img/):
+用户 2026-10-04 指出"服务端不用改吧, 以前的 file/ 路由不正是处理这个的吗" => 核实后确认无需新增 /img/, 按此落盘
+- 受影响文件: src/renderer/pages/viewer2/main.js(loadDirData 内补 src 字段);
+  src/renderer/pages/viewer2/index.html(:129 的 url 属性); doc/VIEWER_HTTP_PLAN.md(§7.0 第 1 行 + 新增"接口 12 已取消"小节
+  + §3.1 接口 12 行 + §6-3 改判注记 + §11 v3.11); log.md(本条目)
+- 已完成(证据 文件:行):
+  * viewer2/main.js:377-382: (res.urls || []).forEach((v) => { v.src = `/file/?path=${ encodeURIComponent(v.f) }` })  // v.src 赋值在 :381
+  * viewer2/index.html:129: url="{{ v.src }}"(原 url="file://{{v.f}}")
+  * 服务端零改动(一行未动): 复用既有 route.js:44 app.get('/file/', file.get) + action/file.js:21-24 sendFile(decodeURIComponent(req.query.path))
+- 决策(已取消项): 取消接口 12(新增 /img/ 收窄路由) —— 理由: /file/?path= 早已能出图(§6-3 已核实),
+  /img/ 只剩"收窄权限"这一收益, 而 /file/ 仍被 reminder / todo / system2 / tags2 使用、短期不会关闭 => 收窄不彻底, 归阶段 4;
+  viewerDir.js:244 的 urlPrefix 保留但客户端不再使用
+- 验证状态更新(2026-10-04, 用户口述): 用户报"这个file路径修改 没问题, 测试过了" => v3.11 的取图改动已由用户人工测试通过
+  (属用户口述, 无截图/日志等独立证据; 据此 v3.11 的"未实测"限定于落盘当时)
+- 落盘当时的诚实标注(留档): 未跑 npm run start / 未跑 webpack 构建 / 未打开页面手点 => 本次改动的"真实取图"只有代码级证据
+  (顺带: 因取消 /img/, express 中文 :param 解码这一风险点不再涉及; /file/ 路线是既有在用链路)
+- 未做(未获授权): viewer/index.html:127 仍 file://(§0.1: 阶段 4 之前 viewer 一行不动); 权限收窄; web 构建 entry;
+  接口 9 mark-quotation; 打包 .node; 阶段 4 viewer 退役; history 残留清理
+- 未动: .user/ 下任何数据; package.json; git; 服务端文件(src/server/**); 老 renderer/pages/viewer/**
+- 本条目不构成授权: 后续(跑运行验证 / 其余阶段)动手前仍需按 .clinerules §3 请示 + 二次确认
+
+
+已完成(v3.12: 接口 8/9 落地 —— viewer2 的 fs 残留清零):
+用户 2026-10-04 选 A 方向(阶段 3 收尾第 1 块) => 只读核实(attach-ctrl.js / viewer-api.js / route.js /
+  libs/utils.js + 全库搜 utils.copy|utils.move|moveToTrash|markQuotation) => 出清单+diff => 用户"全部按推荐"确认 => 落盘
+- 受影响文件: src/server/routes/action/viewer2.js(接口 8/9 + import path);
+  src/server/routes/route.js(注册 2 条 POST); src/renderer/pages/viewer2/viewer-api.js(2 个封装);
+  src/renderer/pages/viewer2/attach-ctrl.js(两处改 API + 删 path import + 删死代码);
+  doc/VIEWER_HTTP_PLAN.md(§3.1 接口 8/9 行 + 新增落地契约小节 + §7.0 第 3 行 + §7 阶段 3 注记 + §9-7 + §11 v3.12); log.md(本条目)
+- 已完成(证据 文件:行):
+  * server/routes/action/viewer2.js:11  import path from 'path'
+  * server/routes/action/viewer2.js:169-215  moveToTrash() —— trashPath = path.join(dirname, 'C', basename);
+    目标存在 409(对齐 fs-extra move 默认不覆盖) / 源缺 404 / mkdirSync(recursive) + renameSync /
+    跨盘 EXDEV => copyFileSync + unlinkSync
+  * server/routes/action/viewer2.js:217-279  markQuotation() —— 改写规则逐行搬自 attach-ctrl.js:43-53
+    (含 dayDir = pathArr[-2] 照搬不改); apply 假 => 干跑只回 distPath; apply 真 => copyFileSync +
+    记录迁移(viewerDB.get(img,'img') -> 删 id/timestamp/tradeInfo -> 改 img -> viewerDB.set)
+  * server/routes/route.js:120-121  app.post('/stock/viewer2/move-to-trash', viewer2.moveToTrash)
+    / app.post('/stock/viewer2/mark-quotation', viewer2.markQuotation)
+  * viewer2/viewer-api.js:141-148 moveToTrash(img); :157-164 markQuotation(img, apply)
+  * viewer2/attach-ctrl.js:27 + :32  markQuotation 两段请求(干跑 -> confirm -> 执行);
+    :47-49 moveToTrash(api.moveToTrash -> 成功后 api.del); :11 import path 已删(现 :11 是 api import);
+    copyImageToDist 死代码已删; :9 import utils 保留(:72 / :78 / :83 仍在用)
+- 决策(用户批准"全部按推荐"): 接口 8 不合并删记录; 接口 9 两段请求; dayDir 负索引 bug 照搬不改;
+  路径前缀用 /stock/viewer2/ (更正文档 §3.1 早先写的 /stock/viewer/); import utils 保留
+- 语义对齐(与改动前一致): fs-extra move 默认不覆盖 => 服务端 409; copy 默认覆盖 => copyFileSync;
+  跨盘 => copy + unlink (【推断】fs-extra 默认值未核 package.json 版本, 故服务端写了显式检查而非依赖默认)
+- 新增发现(本轮只读): ①接口 8 此前也未落地(route.js 的 viewer2 组原本无该路由, 文档只记了接口 9 未做);
+  ②renderer/js/parentCtrl.js:117/:130 (reminder 页)同样调用 utils.copy / utils.move, 不属 viewer2 本次范围;
+  ③doc/viewer2_web_compat_plan.md 的 §9 快照已过期(§2.2-7/8、§2.5 的"未做"已被 v3.5~v3.11 推翻) => 该文件本轮未改(未获授权)
+- 验证: ⓐ语法: 用户授权后跑 `node + @babel/parser` parse 这 4 个文件 => 4 个 PARSE_OK + ALL_PARSE_OK(2026-10-04 实测);
+  ⓑ静态: 4 个文件全部重读逐行核对通过(正则转义正确: [\\/] 与 ([\/\\]+)... 的反斜杠数量无误;
+  attach-ctrl.js 的 \r\n 保留; 结构闭合无误)
+- 未做(未获授权): npm run pro:renderer / npm run start / 页面手点 / 语法校验命令 => 本次改动无运行验证;
+  web 构建 entry(viewer2 未进 web.config.js entry); libs/utils 的 os/electron 依赖(web 下必坏);
+  /img/ 收窄; 打包 .node; 阶段 4
+- 未动: .user/ 下任何数据; package.json; git; 老 renderer/pages/viewer/**; 既有 /file/ 路由; setting.json
+- 本条目不构成授权: 后续(跑构建 + 页面验证、阶段 3 第 2 块 = 浏览器化、阶段 4)动手前仍需按 .clinerules §3 请示 + 二次确认
+
+- 验证状态更新(2026-10-04, 用户口述): 用户报"很好, 测试正常" => v3.12 的接口 8/9(移回收站 / 标记行情)已由用户人工测试通过
+  (属用户口述, 无截图/日志等独立证据; 【推断】含 npm run pro:renderer 构建 + 页面手点, 但用户未细述具体操作与范围)
+  => 据此 v3.12 的"未实测"限定于落盘当时; 同批更新 doc/VIEWER_HTTP_PLAN.md 的 §3.1 契约 / §7.0 第 3 行 / §7 阶段 3 / §9-7 / §11 v3.12
+- 仍未做(未获授权): web 构建 entry(viewer2 未进 web.config.js); libs/utils 的 os/electron(web 下必坏); /img/ 收窄; 打包 .node; 阶段 4 viewer 退役
+- 本条目不构成授权: 上述"仍未做"各项动手前仍需按 .clinerules §3 请示 + 二次确认
+
+
+已完成(v3.13: viewer2 进 web 构建 —— 方案 A 构建期替换 libs/utils):
+用户 2026-10-04 授权"先只落盘 utils.web.js + 构建配置, 先别跑 pro:web" => 落盘 2 个文件, viewer2 源码零改动
+- 受影响文件: src/libs/utils.web.js(新建); .build/webpack/web.config.js(3 处);
+  doc/VIEWER_HTTP_PLAN.md(§7.0 "其他已核实" 新条目 + §7 阶段 3 注记 + §11 v3.13); log.md(本条目)
+- 已完成(证据 文件:行):
+  * src/libs/utils.web.js 已创建(新建文件): Electron 独有能力 no-op + console.warn
+    (preview / showItemInFolder / openItem / open / select / selectDir / timer / activeTdx / activeFtnn /
+    viewInTdx / viewInFtnn / toggleApp / addStock); 浏览器可实现: err/msg(console + window.alert),
+    openExternal(window.open), getIp(-> null), sortByPinYin(localeCompare 'zh'); 需返回值的:
+    fetch/copy/move/getStock/getStockNameFromScreen -> Promise.reject, setting -> {};
+    顶部 import _utils from './_utils.js'(纯前端, 只依赖 moment) 并 ..._utils 展开
+  * web.config.js:40  entry glob 加 viewer2:
+    "renderer/pages/+(stock|monitor|memo|note|note2|rp|rp2|system2|tags2|viewer2|_test)/**/main.js"
+  * web.config.js:68-76  plugins 内新增(插在 DefinePlugin 与 WebpackManifestPlugin 之间):
+    new webpack.NormalModuleReplacementPlugin(/(?:^|[\\/])libs[\\/]utils(?:\.js)?$/,
+      path.resolve(context, "libs/utils.web.js"))
+    用替换插件而非 resolve.alias: 页面里是相对路径 import('../../../libs/utils'), alias 对相对请求不生效
+  * web.config.js:204-210  externals 过滤条件加 `&& d !== "babel-polyfill"`
+- 为什么(方案 A): viewer2 经 js/common.js 与 viewer2/*-ctrl.js 引用 libs/utils(顶层 os / electron /
+  @electron/remote / shelljs), target=web 下必坏; 构建期替换后 Electron 端(renderer 构建)完全不受影响
+  (与仓库既有 e-bridge 的"同模块名 / 双构建不同实现"同思路)
+- babel-polyfill 例外(本轮新发现的唯一非注释使用): viewer2/main.js:5 `import "babel-polyfill"`;
+  它在 package.json 的 dependencies 里 => 会被 web 的 externals 命中 => target=web 会生成对全局变量
+  babel-polyfill 的引用, 浏览器里【推断】抛 ReferenceError: babel is not defined(静态推断, 未实跑);
+  加例外后它被正常打包进 viewer2 的 chunk; renderer 构建的 externals 在 renderer.config.js(全部 deps 放行)
+  => 不受此行影响
+- 影响面(静态判定): web entry 白名单 10 个目录逐目录扫描 => 现有页面对 libs/utils / js/common.js /
+  babel-polyfill 的引用全是注释 => 零影响; viewer2 源码一行未改(list-ctrl.js:7 / attach-ctrl.js:9 的
+  libs/utils 与 main.js:5 的 babel-polyfill 均未删, 靠构建期替换 / externals 例外处理)
+- 验证: 仅落盘后重读复核(web.config.js :36-46 / :60-82 / :186-215 与 utils.web.js 头部)
+  => 3 处改动与新建文件内容均与 diff 一致; 未跑任何构建或命令(用户明确"先别跑 pro:web")
+- 未做(未获授权): npm run pro:web / npm run start:web / 浏览器手点 / npm run pro:renderer 回归 /
+  任何语法校验命令; /img/ 收窄; 打包 .node; 阶段 4 viewer 退役
+- 不确定项(标【推断】): ⓐ babel-polyfill 走 externals 的具体产物代码(静态推断, 未实跑);
+  ⓑ dist/web 现有 26 个 html 只核了存在性与时间戳(2026-10-03 15:33), 未逐页读内容
+- 未动: .user/ 下任何数据; package.json; git; 老 renderer/pages/viewer/**; viewer2 源码
+- 本条目不构成授权: 后续(跑 pro:web + 浏览器验证 + Electron 回归)动手前仍需按 .clinerules §3 请示 + 二次确认
+
+- 验证状态更新(2026-10-04, 用户口述): 用户报"目前没有发现问题, 很成功" => v3.13 的构建配置改动
+  (新建 src/libs/utils.web.js + web.config.js 三处: entry 加 viewer2 / NormalModuleReplacementPlugin /
+  babel-polyfill 走 externals 例外)已由用户人工验证通过
+  (属用户口述, 无截图/日志等独立证据; 【推断】含 npm run pro:web 构建 + 浏览器打开 viewer2 + Electron 回归,
+  但用户未细述具体命令与功能点) => 据此 v3.13 的"未做任何运行验证"限定于落盘当时
+  同批更新 doc/VIEWER_HTTP_PLAN.md: §7.0 "其他已核实" 条目 + §7 阶段 2 验收 + §7 阶段 3 注记 + §11 v3.13 行
+- 仍未做(未获授权): /img/ 收窄; 打包 .node; 阶段 4 viewer 退役; 阶段 2/3 验收的逐项细核(用户未逐项细述)
+- 未动: .user/ 下任何数据; package.json; git; 老 renderer/pages/viewer/**; viewer2 源码
+- 本条目不构成授权: 上述"仍未做"各项动手前仍需按 .clinerules §3 请示 + 二次确认

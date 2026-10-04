@@ -213,3 +213,30 @@ npm run pro:renderer     # Electron 侧
 | 2026-10-03 | 建档：写入只读核查结论（§2）、三档方案（§3）、待定决策（§4）。**未改动任何业务代码。** |
 | 2026-10-03 | 口径更新（用户确认"页面级只保留浏览器版"）：改写 §1 第 1/4/5 条验收、§3.1 口径；新增 §2.7（tags/tags2 对比结论）、§4.7（`setting` 写入口）、§5 前置检查 2（better-sqlite3 ABI）。仍**未改动任何业务代码。** |
 | 2026-10-03 | 对齐残留不一致：§3 档 A 行改为"单页单版 + 月目录下拉"；§4.1 / §4.2 标注为"仅当 §4.7 决定保留系统选目录时的条件项"。仍**未改动任何业务代码。** |
+| 2026-10-04 | 追加 §9「实施进度快照」：把 §1 / §2.2 / §2.5 / §5 的清单项逐条标为已做 / 未做，并附证据行号。**未改动任何业务代码。** |
+| 2026-10-04 | 引用 `VIEWER_HTTP_PLAN.md` §0.1 的口径：改造清单**全部围绕 `viewer2/`**；viewer2 完成 HTTP 彻底改造后，viewer 相关接口即可关闭 / 删除（本文件里涉及 `viewer/` 页面的条目因此都不在本期范围）。**未改动任何业务代码。** |
+
+---
+
+## 9. 实施进度快照（2026-10-04，只读核对）
+
+> 与 `VIEWER_HTTP_PLAN.md` §7.0 同源。**本节只记录"已落地的事实"，不构成任何授权**（`.clinerules` §0 / §2 仍然有效）。
+> 核对方式：读代码 + 全库搜索；**未跑构建、未做运行验证**。
+
+| # | 本文件清单项 | 现状 | 证据（文件:行） |
+|---|---|---|---|
+| §2.2-1/2/4/5 | `main.js` 对 `js/common.js` / `fs` / jodb / `tagsJodb` 的依赖 | ✅ 已消除 | `viewer2/main.js:1-31` 无 `js/common.js`、无 `fs`、无 jodb；tags/system 走 `:78 api.getSystem2()` |
+| §2.2-3 | clean 前的 `fs.existsSync` 校验 → 接口 10 | ✅ 已消除 | `viewer2/main.js:108-150` 调 `api.clean()`；服务端 `routes/action/viewer2.js:80-131` |
+| §2.2-6 | `list-ctrl.js` / `attach-ctrl.js` 的 `libs/utils` + `path` | ⚠️ 部分 | 记录读写已改 API（`attach-ctrl.js:12`、`:60`、`:68`、`:92`）；但 `:9 utils`、`:11 path` 未删，`:56 utils.copy`、`:90 utils.move` 仍是本地 fs |
+| §2.2-7 | `index.html:127` `url="file://{{v.f}}"` | ❌ 未做 | 原样 |
+| §2.2-8 | `index.html:15` `ic-select-path` → 月目录下拉 | ❌ 未做 | `api.listDirs()` 已封装（`viewer-api.js:82`）但**零调用**；`viewer2/main.js` 里没有 `listDirs` |
+| §2.2-9 | `setting.refresh().set(...)` 写盘（fs） | ❌ 未做 | `main.js:95`（interval）、`:464`（imgDir）、`:508`（history）仍写；`:515` / `:518` 仍 `setting.get` |
+| §2.5 | `/img/` 收窄路由、`GET/POST /stock/setting` | ❌ 均未做 | `routes/action/` 下无 `setting.js`；`/img/` 未注册（当前只有 `/file/?path=`，见 §2.1） |
+| §2.5 | `moveToTrash` / `markQuotation` 服务端端点（接口 9/11） | ❌ 未做 | `attach-ctrl.js:56` / `:90` 仍走 `utils.copy` / `utils.move`（Electron 本地） |
+| §1-2 | web 构建能产出 viewer2 页面 | ❌ 未做 | `.build/webpack/web.config.js:36-42` 的 entry glob 不含 viewer2 |
+| §5 | `viewer2/viewer-db.js` 退役 | ✅ 已删除 | 目录列表已无该文件（读取报 ENOENT） |
+| —（额外） | `viewer2/helper.js` | ✅ 已删除，逻辑移入服务端 | 目录列表已无该文件；服务端为 `server/helper/viewerDir.js` |
+| —（额外） | `viewer2/helper2.js` | ⚠️ 死文件 | 全库无 import；唯一命中是 `viewer2/main.js:102` 的一句注释 |
+
+**结论**：阶段 2（读路径）与阶段 3 的记录侧、clean 已完成；当前**真正未做的关键项**是 → `setting` 走 HTTP、月目录下拉、`/img/` 收窄路由 + `index.html` 的 `src`、以及 web 构建 entry。
+
