@@ -26,6 +26,7 @@ import memo from './action/memo'
 import diary from './action/diary'
 import viewer from './action/viewer'
 import viewer2 from './action/viewer2'      // viewer 的 DB(shandy.db) 版, 与老 viewer 并存
+import appSetting from './action/setting'   // 接口 4/11: setting.json 读写(替代客户端 fs 写 setting)
 
 import todo from './action/todo'
 
@@ -116,6 +117,8 @@ export default function (app) {
     app.get('/stock/viewer2/dirs', viewer2.dirs)     // 月份目录列表(读 setting.viewer.history), 须注册在 /:id? 之前
     app.post('/stock/viewer2/dir', viewer2.dir)      // 列目录: fs 列图 + 该目录 DB 记录(取代客户端 _R/_V 缓存)
     app.post('/stock/viewer2/clean', viewer2.clean) // 接口 10: 服务端 fs.existsSync 校验 + 批量删坏记录
+    app.post('/stock/viewer2/move-to-trash', viewer2.moveToTrash)     // 接口 8: 图片移回收站(服务端 fs)
+    app.post('/stock/viewer2/mark-quotation', viewer2.markQuotation)  // 接口 9: 标记行情(服务端拷图 + 改记录)
     app.get('/stock/viewer2/:id?', viewer2.get)
     app.post('/stock/viewer2', viewer2.post)
     app.delete('/stock/viewer2', viewer2.del)        // 按 img 删(?img=)
@@ -123,6 +126,10 @@ export default function (app) {
 
     app.get('/viewer2/refresh/:id?', viewer2.refresh)
     app.get('/viewer2/bindTradeInfo', viewer2.bindTradeInfo)
+
+    // ---- 接口 4/11: setting.json 读写(替代客户端 fs 写 setting) ----
+    app.get('/stock/setting', appSetting.get)
+    app.post('/stock/setting', appSetting.post)
 
 
     app.get('/note', note.get)
