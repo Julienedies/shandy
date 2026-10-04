@@ -117,6 +117,7 @@ function open () {
         selAll: db.prepare(`SELECT ${ COLS.join(',') } FROM viewer ORDER BY rowid`),
         // viewerMap 建 map 专用: 只取这三列(其余列的 rowToRecord/JSON.parse 全省)
         selMapSource: db.prepare('SELECT img,tags,system FROM viewer ORDER BY rowid'),
+        selImgs: db.prepare('SELECT img FROM viewer ORDER BY rowid'),
         selDir: db.prepare(`SELECT ${ COLS.join(',') } FROM viewer`
             + " WHERE img LIKE ? ESCAPE '\\' OR img LIKE ? ESCAPE '\\' ORDER BY rowid"),
         ins: db.prepare('INSERT INTO viewer (rowid,img,id,timestamp,d,code,tags,system,trade_info)'
@@ -174,6 +175,13 @@ export default {
         // id / d / code / timestamp 没索引: 走全表扫描(10 万行几十毫秒), 将来要快再建索引
         let st = stmtOf(c.selByCol, col, `SELECT ${ COLS.join(',') } FROM viewer WHERE ${ col } = ? ORDER BY rowid`);
         return st.all(value).map(rowToRecord);
+    },
+
+    // clean 干跑专用: 只取 img 列, 不做 rowToRecord / JSON.parse
+    // (十几万行时 JSON.parse(tags/system) 才是可省的大头; 命中的坏记录再按 img 取整条)
+    getImgs () {
+        let c = open();
+        return c.selImgs.all().map(function (row) { return row.img; });
     },
 
     // viewerMap 建 map 专用(供 helper/viewerMap.js): 只返回 {img,tags,system}

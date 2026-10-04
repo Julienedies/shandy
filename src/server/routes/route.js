@@ -115,6 +115,7 @@ export default function (app) {
     // 老接口验证通过后可整块删除本段(以及文件顶部 viewer2 的 import)
     app.get('/stock/viewer2/dirs', viewer2.dirs)     // 月份目录列表(读 setting.viewer.history), 须注册在 /:id? 之前
     app.post('/stock/viewer2/dir', viewer2.dir)      // 列目录: fs 列图 + 该目录 DB 记录(取代客户端 _R/_V 缓存)
+    app.post('/stock/viewer2/clean', viewer2.clean) // 接口 10: 服务端 fs.existsSync 校验 + 批量删坏记录
     app.get('/stock/viewer2/:id?', viewer2.get)
     app.post('/stock/viewer2', viewer2.post)
     app.delete('/stock/viewer2', viewer2.del)        // 按 img 删(?img=)

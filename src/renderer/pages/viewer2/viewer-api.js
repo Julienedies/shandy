@@ -81,5 +81,29 @@ export default {
      */
     listDirs () {
         return request({ url: `${ BASE }/dirs` });
+    },
+
+    /**
+     * 交易系统 + 标签(不附图片数据): GET /stock/system2 (action/system.js 的 get2)
+     * 与 viewer2/markTag.html 的 ic-submit-action="/stock/system2" 是同一个接口
+     * @returns {Promise<{system: Array, tags: Object}>} tags 形如 { <类型名>: [{id,text,...}] }
+     */
+    getSystem2 () {
+        return request({ url: '/stock/system2' });
+    },
+
+    /**
+     * 接口 10: 服务端校验图片是否还在文件系统 + 批量删坏记录(浏览器里没有 fs.existsSync)
+     * @param [apply] {Boolean} 不传只校验(干跑, 供确认框展示); true = 校验后真删
+     * @param [imgs] {Array<String>} apply 时传干跑返回的坏 img 清单 => 服务端不再全表扫描
+     * @returns {Promise<{ok, apply, bad, removed, failed}>}
+     */
+    clean (apply, imgs) {
+        return request({
+            url: `${ BASE }/clean`,
+            type: 'post',
+            contentType: 'application/json',
+            data: JSON.stringify(apply ? { apply: true, imgs: imgs || [] } : {})
+        });
     }
 };

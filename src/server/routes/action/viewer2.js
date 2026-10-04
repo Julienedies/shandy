@@ -7,6 +7,8 @@
  * 数据只走 DB: 不读也不写 viewer.json(见 helper/viewerDb.js)。
  */
 
+import fs from 'fs'
+
 import viewerDb from '../../helper/viewerDb'
 import viewerDir from '../../helper/viewerDir'
 import ViewerMap from '../../helper/viewerMap'
@@ -73,6 +75,68 @@ export default {
             console.error('viewer2.dir:', err);
             res.status(500).json({ error: err.message });
         }
+    },
+
+    // 接口 10: 服务端校验"库里的 img 是否还在文件系统上", 并把坏记录批量删掉。
+    // 客户端做不了 fs.existsSync(浏览器), 故整个校验搬服务端(见 doc/VIEWER_HTTP_PLAN.md §3.1 接口 10)。
+    // body: { apply?: Boolean, imgs?: [绝对路径] }
+    //   apply 不传 / false      => 只校验(干跑), 不删; 供客户端确认框展示
+    //   apply = true + imgs     => 只删这几条(客户端已确认过的清单), 不再全表扫描
+    //   apply = true, 无 imgs   => 兜底: 自己扫一遍再删(便于手测)
+    // 响应: {ok, apply, bad:[整条记录], removed, failed}
+    clean(req, res) {
+        let body = req.body || {};
+        let apply = !!body.apply;
+        // 客户端确认框回传的清单: 有它就不再全表扫描(干跑时已经找出坏记录了)
+        let imgs = Array.isArray(body.imgs)
+            ? body.imgs.filter(function (img) { return typeof img === 'string' && img; })
+            : null;
+        let viewerDB = getDB();
+
+        let bad = [];
+        let removed = 0;
+        let failed = 0;
+
+        try {
+            if (apply && imgs) {
+                // 只删这几条; 复核一次: 期间文件又回来了就不删
+                imgs.forEach(function (img) {
+                    if (fs.existsSync(img)) return;
+                    try {
+                        viewerDB.remove(img, 'img');
+                        removed++;
+                    } catch (err) {
+                        failed++;
+                        console.error('viewer2.clean 删除失败 =>', img, err);
+                    }
+                });
+            } else {
+                // 干跑(或没带清单的兜底): 只取 img 列扫一遍; 坏记录再取整条(坏记录通常 0 条)
+                viewerDB.getImgs().forEach(function (img) {
+                    if (!img || fs.existsSync(img)) return;
+                    let rows = viewerDB.get(img, 'img');
+                    bad.push(rows[0] || { img: img });
+                });
+
+                if (apply) {
+                    bad.forEach(function (rec) {
+                        try {
+                            viewerDB.remove(rec.img, 'img');   // 与 DELETE /stock/viewer2?img= 同一实现
+                            removed++;
+                        } catch (err) {
+                            failed++;
+                            console.error('viewer2.clean 删除失败 =>', rec.img, err);
+                        }
+                    });
+                }
+            }
+        } catch (err) {
+            console.error('viewer2.clean:', err);
+            res.status(500).json({ error: err.message });
+            return;
+        }
+
+        res.json({ ok: true, apply: apply, bad: bad, removed: removed, failed: failed });
     },
 
     post(req, res) {

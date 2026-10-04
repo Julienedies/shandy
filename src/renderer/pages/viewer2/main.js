@@ -16,11 +16,8 @@ import "@julienedies/brick/dist/brick.css";
 
 import "../../js/common.js";
 
-import fs from "fs";
-
 import api from "./viewer-api";
 import getImgKey from "./imgKey";
-import jd from "../../../libs/jodb-data";
 import setting from "../../../libs/setting";
 import utils from "../../../libs/utils";
 
@@ -33,9 +30,7 @@ import listCtrl from "./list-ctrl";
 import attachCtrl from "./attach-ctrl";
 
 
-// viewer 记录只走 HTTP: ./viewer-api 封装 /stock/viewer2*; tags/system 仍是本地 json(本次不动)
-const tagsJodb = jd("tags");
-const systemJodb = jd("system");
+// viewer 记录 / tags / system 全部只走 HTTP: ./viewer-api 封装 /stock/viewer2* 与 /stock/system2
 
 window.$ = $;
 window.brick = brick;
@@ -50,12 +45,11 @@ window.TAGS_FILTER = [
 ];
 
 
-
 brick.set("ic-viewer-interval", setting.get("viewer.interval") || 10);
 
 brick.services.reg("historyModel", historyModel);
 
-brick.reg("mainCtrl", function (scope) {
+brick.reg("mainCtrl", async function (scope) {
 	backTop();
 
 	const historyModel = brick.services.get("historyModel");
@@ -78,12 +72,21 @@ brick.reg("mainCtrl", function (scope) {
 	let tagsMap = {}; // 以tag id 为Key 生成 tags Map
 	let systemMap = {}; // 以system id 为key 生成 system Map
 
-	tagsJodb.each((item) => {
-		tagsMap[item.id] = item;
-	});
-	systemJodb.each((item) => {
-		systemMap[item.id] = item;
-	});
+	// tags/system 只走 HTTP(/stock/system2 => {system:[...], tags:{<类型名>:[...]}}), 不再读本地 json;
+	// 必须在首次 scope.init(imgDir) 之前完成, 否则 bindViewerData 里 tagsMap[id]/systemMap[id] 取不到对象
+	try {
+		let sysRes = await api.getSystem2();
+		(sysRes.system || []).forEach((item) => {
+			systemMap[item.id] = item;
+		});
+		Object.keys(sysRes.tags || {}).forEach((type) => {
+			(sysRes.tags[type] || []).forEach((item) => {
+				tagsMap[item.id] = item;
+			});
+		});
+	} catch (err) {
+		console.error("加载 system/tags 数据失败 =>", err);
+	}
 
 	// 设置viewer播放间隔
 	scope.setViewerInterval = function (e) {
@@ -101,23 +104,20 @@ brick.reg("mainCtrl", function (scope) {
 	};
 
 	// 检查 DB 里的图片记录是否存在于文件系统，不存在的话删掉 DB 里的记录
+	// 校验在服务端(接口 10: POST /stock/viewer2/clean), 浏览器里没有 fs.existsSync
 	scope.clean = async function (e) {
-		let imgArr;
+		$.icSetLoading(); // brick 全局遮罩(全屏 div, 顺带挡住重复点击)
+		let res;
 		try {
-			imgArr = await api.getAll(); // GET /stock/viewer2 => 整份记录
+			res = await api.clean(); // 干跑: 服务端校验, 只返回坏记录(不删)
 		} catch (err) {
 			console.error(err);
 			return $.icMsg("读取 viewer 数据失败, 查看控制台.");
+		} finally {
+			$.icClearLoading(); // 必须在 confirm 之前清掉, 否则确认框会蒙着灰
 		}
 
-		let resultArr = [];
-		for (let i = 0; i < imgArr.length; i++) {
-			let item = imgArr[i];
-			let imgPath = item.img;
-			if (imgPath && !fs.existsSync(imgPath)) {
-				resultArr.push(item);
-			}
-		}
+		let resultArr = res.bad || [];
 
 		if (!resultArr.length) {
 			return $.icMsg("没有错误图片记录.");
@@ -132,17 +132,18 @@ brick.reg("mainCtrl", function (scope) {
 				)}`
 			)
 		) {
-			// DELETE /stock/viewer2?img=<绝对路径>; 逐条删, 单条失败不影响其它记录
-			let fail = 0;
-			for (let i = 0; i < resultArr.length; i++) {
-				try {
-					await api.del(resultArr[i].img);
-				} catch (err) {
-					fail++;
-					console.error("clean 删除失败 =>", resultArr[i].img, err);
-				}
+			// 带上坏记录清单再调一次 => 服务端不再全表扫描
+			$.icSetLoading();
+			let delRes;
+			try {
+				delRes = await api.clean(true, resultArr.map((r) => r.img));
+			} catch (err) {
+				console.error(err);
+				return $.icMsg("删除失败, 查看控制台.");
+			} finally {
+				$.icClearLoading();
 			}
-			$.icMsg(`已删除 ${resultArr.length - fail} 项${fail ? `, ${fail} 项失败` : ""}.`);
+			$.icMsg(`已删除 ${delRes.removed} 项${delRes.failed ? `, ${delRes.failed} 项失败` : ""}.`);
 		}
 
 		console.info("scope.clean", resultArr);
@@ -408,9 +409,9 @@ brick.reg("mainCtrl", function (scope) {
 		} else {
 			dir = dir || scope.imgDir;
 			scope.imgDir = dir;
-			if (!fs.existsSync(dir)) {
-				return $.icMsg(`${dir}\r不存在!`);
-			}
+			// 目录是否存在交给服务端判断: POST /stock/viewer2/dir 会返回
+			// {urls:[], error:"目录不存在: ..."}, 由下面的 if (!urls.length) 统一提示
+			// (浏览器里没有 fs.existsSync)
 			$imgDir.val(dir);
 			
 			console.log('api.getDir start');
