@@ -757,3 +757,358 @@ E:\dev\simg\X归档\X交割单学习 这个白名单目录也不需要了", 并�
 - 仍未做(未获授权): /img/ 收窄; 打包 .node; 阶段 4 viewer 退役; 阶段 2/3 验收的逐项细核(用户未逐项细述)
 - 未动: .user/ 下任何数据; package.json; git; 老 renderer/pages/viewer/**; viewer2 源码
 - 本条目不构成授权: 上述"仍未做"各项动手前仍需按 .clinerules §3 请示 + 二次确认
+
+已落盘(文档): 建立"会话工作流约定"(AI 协作流程优化) —— doc/AI_COLLAB_PLAYBOOK.md(新建) + AGENTS.md(追加 §7)
+- 起因: 用户 2026-10-04 问"新开一个对话还是在旧对话里继续"; 给出流程优化建议后, 用户回"按你说的做, 落盘吧"
+- 受影响文件: doc/AI_COLLAB_PLAYBOOK.md(新建); AGENTS.md(末尾追加 §7「会话工作流约定」精简版); log.md(本条目)
+- 已完成(证据 文件:行):
+  * doc/AI_COLLAB_PLAYBOOK.md(新建, §0-§9): 结论(按任务边界切会话) / 长会话四风险 / 开新or继续判定表 /
+    三段式与安全切点(对齐·落盘·验证) / 三行开场模板 / 授权档位 0-4(默认 0) / 漂移体检 /
+    收尾固定动作(=.clinerules §6) / 文档维护提案(未实施) / 变更记录
+  * AGENTS.md:60-77 追加 §7: 开新vs继续 / 三行模板 / 档位 0-4 / 漂移体检 / 安全切点 + 指向 PLAYBOOK
+- 关键约定(本轮定的东西): ①按"任务边界"开新对话, 不按时间; ②新对话三行开场模板;
+  ③授权档位 0-4, 未声明默认 0; ④漂移体检=用户说"复述当前状态 + 已授权范围"时 AI 只复述不动手;
+  ⑤三段式工作流每段结束 = 安全切点(可各自开对话)
+- 已知不一致(主动暴露): AGENTS.md 开头声明"与 .clinerules 内容一致", 本次只在 AGENTS.md 加 §7,
+  .clinerules 未同步 => 二者出现一处差异(已在 AGENTS.md §7 内标注; 是否同步 .clinerules 待用户定)
+- 未做(未获授权): 同步 .clinerules; PLAYBOOK §8 的 §11 摘要化 / 归档; 任何 src/** 或构建改动
+- 未动: src/**; .build/**; .user/**; package.json; git; doc/VIEWER_HTTP_PLAN.md(本轮未改)
+- 本条目不构成授权: 上述"未做"各项动手前仍需按 .clinerules §3 请示 + 二次确认
+
+已落盘(文档): 归档三份进度文档 + 规则解绑固定文档路径(不再每次会话读 VIEWER_HTTP_PLAN)
+- 起因: 用户 2026-10-04 "VIEWER_HTTP_PLAN 里面的任务基本完成了, 这个就要记录完成了。除非有新的相关任务,
+  否则就应该归档, 不需要每次会话都要读" => 授权"3a + 三份都归档 + 授权改 .clinerules"
+- 受影响文件: doc/VIEWER_HTTP_PLAN.md; doc/viewer2_web_compat_plan.md; doc/viewer_db_plan.md;
+  .clinerules(§6); AGENTS.md(§6 + §7 模板); doc/AI_COLLAB_PLAYBOOK.md(§0/§4/§7/§8/§9); log.md(本条目)
+- 已完成(证据 文件:行):
+  * doc/VIEWER_HTTP_PLAN.md:3-8 状态行改为"✅ 已收尾(已归档, 2026-10-04)" + 冲突裁决降级;
+    :455-476 新增 §13「收尾结论与挂账项」(阶段结论表 5 行 + 挂账项 5 条 + 重开口径)
+  * doc/viewer2_web_compat_plan.md:3-8 状态行改归档 + 标注"多处未做已被 v3.5~v3.13 落地/推翻"(据 v3.12 记录, 未逐条重核)
+  * doc/viewer_db_plan.md:3 前新增归档标记行(原状态行已准确: §三A/§三B 均完成, 唯一遗留 = 打包缺 .node)
+  * .clinerules §6 三处(落点 :45-49 / 开场 :53-55 / 预授权 :57): "本仓库 = doc/VIEWER_HTTP_PLAN.md"
+    -> "当前活跃进度文档"(判据 = 顶部状态行含"进行中"); 无活跃文档 => 开场只读 log.md、收尾只写 log.md
+  * AGENTS.md §6(:40-46) 同步上述三处; §7(:71) 三行开场模板同步
+  * doc/AI_COLLAB_PLAYBOOK.md §0(:11-15) 新增「活跃/归档判据」; §4(:51) 模板; §7 落点; §8 状态注记; §9 变更记录
+- 归档依据(我读到的): 阶段 1/2/3/5 已完成; 阶段 4(viewer 退役)未做
+- 挂账项(未做; 未获授权): 阶段 4 viewer 退役; /img/ 权限收窄; 打包 better-sqlite3 的 .node;
+  阶段 2/3 验收未逐项细核(用户口述); viewer2 源码残留 libs/utils / babel-polyfill(靠构建期屏蔽)
+- 已知不一致(未消): AGENTS.md 与 .clinerules 的"内容一致"声明仍有 §7 一处差异(§7 只在 AGENTS.md; .clinerules 本次只改 §6)
+- 未动: src/**; .build/**; .user/**; package.json; git; 三份归档文档的正文(只动顶部状态行 + 新增 §13)
+- 当前活跃进度文档 = 无(AI_COLLAB_PLAYBOOK.md 是协作手册, 不算项目进度文档)
+- 本条目不构成授权: 上述"挂账项"各项动手前仍需按 .clinerules §3 请示 + 二次确认
+
+已落盘(规则): 新增「小步快跑 + 简短回复」一节 —— .clinerules §7 + AGENTS.md §8
+- 起因: 用户 2026-10-04 反馈回复太长、不够简洁针对性, 要求缩小每次对话范围、拆成小步骤
+- 已完成(证据 文件:行): .clinerules:63-68 新增 §7; AGENTS.md:80-88 新增 §8(两处文字相同, 编号各自顺延)
+- 未动: src/**; .build/**; .user/**; package.json; git; doc/**
+- 当前活跃进度文档 = 无(doc/viewer2_optimize_plan.md 仍是草案, 未落盘)
+- 本条目不构成授权: viewer2 优化的 11 处定位已只读核实, 动手前仍需按 §3 请示 + 二次确认
+
+viewer2 列表"每次刷新全量重拉"优化 —— 已只读定位 + 方案讨论, 用户 2026-10-04 表示"比我想的复杂, 我再考虑考虑, 先记录下来", 故暂停未落盘
+- 已完成(证据 文件:行, 只读):
+  * async loadDirData(dir) 全库仅 2 处调用 => src/renderer/pages/viewer2/main.js:334(viewer-close: 每次关大图整目录重拉) / main.js:441(_init 内, 由切目录 / refresh / reverse / toggleOrigin / onFilterByMarked 触发)
+  * 服务端每次请求重扫目录 + 逐文件名解析 + 全量排序 => src/server/helper/viewerDir.js:143-158(listDir) / :219-249(getDir), 且无缓存(v3 起刻意删掉 _R 缓存, :8-10)
+  * 客户端整块重渲染 => main.js:491 $list.icRender("list", urls); brick 内部 = html() + icCompile(true) + 30ms 延时(node_modules/@julienedies/brick/src/$extend/$extension.js:12-36), 无单行渲染 API
+  * 记录 timestamp 在更新时被保留(helper/viewerDb.js:77-81 applyDefaults / :237 Object.assign 旧记录) => 不能当"更新时间水位", 服务端增量接口必须加列
+  * 其它已定位项: clean 对 10 万+ 行逐条 fs.existsSync(routes/action/viewer2.js:142-146); markTag 弹窗每图一次 GET /stock/viewer2?img=(markTag-ctrl.js:60-62)
+- 进行中(方案, 未落盘, 用户未确认): 目录级缓存 dirDataCache(key = 目录|isReverse|isOrigin), loadDirData 先查缓存; 仅"换目录(无缓存)"与"刷新数据"按钮触发请求; 标签变化时由 markTag-ctrl 广播新记录, main.js 就地更新缓存 + 只重渲染不发请求
+- 未做: src/** 一行未改; 未跑构建; 未起页面; doc/viewer2_optimize_plan.md(用户先前要求建的任务文档)未建
+- 未关闭项: ①isReverse/isOrigin 会换 key 仍会请求(排序在服务端) ②回收站/标记行情的缓存失效未定 ③首次打标签后服务端顺序变化, 缓存顺序需强拉才一致
+- 当前活跃进度文档 = doc/viewer2_optimize_plan.md(2026-10-04 建档, 顶部状态"进行中"; 本任务的所有细节/证据/方案都在该文档)
+- 本条目不构成授权: 上述任何代码改动仍需按 §3 给清单 + diff 并二次确认
+
+已落盘(规则): 把「写任务文档」从"收尾动作"升级为"每个会话的默认动作" —— .clinerules §6 + AGENTS.md §6(同步)
+- 目标(用户原话 2026-10-04): "文档记录任务的目标, 状态, 进度, 背景, 这个是工作流程里最重要和不可或缺的一步, 默认每次都是。不要我每次提醒你。我记得之前已经提过这个要求了"
+- 背景(为什么必须改): 上一轮我提交任务档案时, 只因"当时没有活跃文档"就只写了 log.md —— 根因是旧 §6 落点里的逃逸口
+  "若没有活跃文档, 只写 log.md(要新建文档仍需按 §3 请示)"; 结果是 log 只有任务状态, 没有页面全貌, 下次会话必须重读全部代码
+- 已完成(证据 文件:行):
+  * .clinerules:41-60 §6 重写: 标题改为"任务文档记录 = 默认动作"; 新增「记录四要素 = 目标 / 背景 / 状态 / 进度, 缺一即视为未记录」;
+    触发条件 = 任何一轮任务(含只读核查 / 纯讨论对齐 / 只给方案未落盘 / 只改文档); 无任务文档时**默认新建**;
+    新增自检条:"若用户不得不提醒 ⇒ 视为本条已被违反, 立即补记并说明漏在哪一步"
+  * .clinerules:67-70 预授权扩围: 旧"写当前活跃进度文档(无则仅 log.md)" => 新"写 doc/** 下任务 / 进度文档(含新建) + log.md 进度记录";
+    新增例外: 删除 / 移动 / 大段重写已有文档内容仍按 §3 请示
+  * AGENTS.md:37-50(§6 主体) / :54-55(预授权) 同文同步; 已读回核验, 两文件 §6 文字一致
+- 未做: src/** 一行未改; 未跑构建 / 测试; .clinerules 侧 §7(会话工作流约定)仍未同步, AGENTS.md:65-66 的差异声明保持原样
+- 未关闭项: ①"每个小改动也单独建 doc"未采纳 —— 本次属规则维护, 只记 log.md; 用户若要求"连规则小改也建 doc"再改 ②§7 是否同步进 .clinerules 仍未定
+- 当前活跃进度文档 = doc/viewer2_optimize_plan.md(本条目未动 viewer2, 该文档未变更)
+- 本条目不构成授权: viewer2 的 Step 1(目录级缓存)仍待用户确认, 动手前按 §3 给清单 + diff
+
+规则修正讨论(2026-10-04, 未落盘): 上一条 §6 改文方向有偏差, 待重写
+- 用户指出(要点): 重点**不是**"每次会话都写一条记录", 而是"**任务一开始就建立该任务的任务文档**", 之后每一轮只更新这一份
+  * 用户补充(2026-10-04): 关键是**是否存在一个明确的任务**; 一旦该任务已有任务文档(即便当初是用户提醒才建的), 就必须把任务的各种相关信息记进**该文档**, 而不是只写 log.md; 没有明确任务时才退化为 log.md 一句
+  * 用户补充2(2026-10-04): **判不准就问** —— 不确定"这算不算一个明确任务 / 该不该新建任务文档"时, 先用一句话问用户; 不要自行跳过(漏记), 也不要自行新开一堆文档(泛滥)
+- 状态: **已完成**(2026-10-04 落盘, 见下条)
+
+已落盘(规则): §6 重写为「有明确任务 ⇒ 必须有任务文档, 并把任务信息持续写进去」—— .clinerules §6 + AGENTS.md §6(同文)
+- 目标(用户原话 2026-10-04): 修正上一条 §6 改文的方向偏差 —— "不是每次会话都要记录, 而是一开始有没有建立相关任务文档";
+  并明确"既然建了相关任务文档, 那你当然要记录任务的各种相关信息到该任务文档里"; 再补充"如果不确定是不是要建任务文档, 可以询问我"
+- 背景: 上一版 §6 把"任务"与"会话"混为一谈(写成"每个会话的默认动作 / 每轮记录"), 与用户本意不符
+- 已完成(证据 文件:行): .clinerules:41-77 与 AGENTS.md:37-72 的 §6 同文重写, 内容:
+  ① 判定标准 = **是否存在一个明确的任务**(不是"每次会话");
+  ② 四种判定: 已有任务文档⇒只更新它 / 尚未建⇒默认先建档再动手(属预授权, 不必按 §3 请示) / 无明确任务⇒log.md 一句 / **判不准⇒先问用户**;
+  ③ 写进文档的内容 = **目标 / 背景 / 状态 / 进度** 四要素(缺一即视为未记录);
+  ④ "必须落回该文档的时机": 建档 → 每轮推进 → 核查发现 → 用户新要求或纠正 → 方案变更;
+  ⑤ 落点: 该任务文档为主 / log.md 流水并标注"当前活跃进度文档 = X" / 归档文档不再更新 / 同任务不新开第二份;
+  ⑥ 保留原有四态、三态、开场读 log 末尾、预授权范围(含新建 doc/**)、§4 停记条款
+- 未做: src/** 一行未改; 未跑构建 / 测试; .clinerules 侧 §7(会话工作流约定)仍未同步, AGENTS.md 中该节的差异声明保持原样
+- 未关闭项: §7 是否同步进 .clinerules 仍未定
+- 当前活跃进度文档 = doc/viewer2_optimize_plan.md(本条目未动 viewer2, 该文档未变更)
+- 本条目不构成授权: viewer2 的 Step 1(目录级缓存)仍待用户确认, 动手前按 §3 给清单 + diff
+- 事实核对: doc/viewer2_optimize_plan.md 确实在本会话内建成(146 行, 顶部状态"进行中", log.md:817 有指针);
+  但**不是一开始建的** —— 是在用户指出"看到你只更新了 log.md"之后才补建; 任务起点(上一会话)只有草案, 未落盘(log.md:815)
+- 进行中(未落盘): 拟把 .clinerules / AGENTS.md §6 由"每轮记录"改为"任务先建档, 再开工": 标题改「任务先建档，再开工」、
+  触发点改为"任务开始时(含只读核查 / 纯讨论)"、落点第①条改为"开始时就建 + 每轮更新这一份"并加"同主题不新开第二份"; 三处改文已发给用户, **尚未获确认**
+- 未做: 规则文件本轮未再改; src/** 一行未动
+- 当前活跃进度文档 = doc/viewer2_optimize_plan.md(本条目未动 viewer2, 该文档未变更)
+- 本条目不构成授权
+
+viewer2 主任务·用户新发现(2026-10-04): `/stock/viewer2/dir` 的 `urls` / `map` 展开可搬到服务端; 另要求把该接口改成 GET
+- 目标(用户原话): ①"这个接口的 res 包含了几个字段, 里面 urls, map 这两个字段, 在前端还要重新绑定, 这在服务器端就可以做"
+  ②"获取目录这个接口, 我想改成 get 方法, 搞个 post 方法很奇怪, 之前的 get 方法好像是你留着做测试用了"
+- 背景(现状, 任务文档 §3/§4 已核实): 客户端 loadDirData(main.js:374-393) 拿到裸数据后还要 ① 逐条拼 v.src(:380-382)
+  ② bindViewerData(:307-322) 把 map 的 tags:[id]/system:[id] 换成对象(消费 GET /stock/system2 的 tagsMap/systemMap)
+- 已完成: ①诉求已登记进 doc/viewer2_optimize_plan.md §7.4 + §10 变更记录; ②已向用户解释"同构"含义 —— 目录接口 map 若展开成对象,
+  而写接口 POST /stock/viewer2 仍返回裸 id 数组, 就地更新缓存时会把对象覆盖成裸数组, 页面标签显示会坏; 故两接口对同一条记录必须同形态
+- 未做(待用户授权只读核查): ①该接口是否还有其它消费方(老 viewer 页) ②是否存在遗留的 GET /stock/viewer2/dir(用户称"之前留着做测试")
+  ③路由注册处 route.js:117-128 的现状 ④客户端 tagsMap 是否仍被 markTag 弹窗需要 ⑤响应体是否连 tradeInfo 一起展开
+- 未动: src/**; .build/**; .user/**; package.json; git; 规则文件
+- 当前活跃进度文档 = doc/viewer2_optimize_plan.md(已更新 §7.4)
+- 本条目不构成授权: 上述核查与任何代码改动(含 POST→GET)都要先获同意, 落盘前按 §3 给清单 + diff
+
+viewer2 主任务·用户精确化(2026-10-04): dir 接口的"绑定"搬到服务端 —— **不展开 map**, 只把 map 记录挂到 urls 项上; 不再做 id→文本
+- 用户原话: "服务端不展开 map 对象, 但是要把 map 数据直接绑定到 urls; urls 里面的数组项是一个图片对象, 把它对应的标签对象作为一个属性直接添加到图片对象中,
+  这个操作现在是在客户端做, 是在 bindViewerData 函数, 不过 bindViewerData 函数里把标签 id 替换成了对应的文本, 这个替换成文本不需要做;
+  v.src = /file/?path=... 这个语句也都可以在服务器完成"
+- 已完成: 已登记进 doc/viewer2_optimize_plan.md §7.5 + §10 变更记录(本轮唯一落盘)
+- 未做(待用户授权只读核查): ①新增属性命名 ②列表模板/大图操作条/markTag 是否依赖标签文本 ③tagsMap 是否仍被 markTag 弹窗需要
+  ④与写接口 POST /stock/viewer2 的返回形态关系 ⑤路由 POST→GET(需查是否存在遗留 GET)
+- 未动: src/**; .build/**; .user/**; package.json; git; 规则文件
+- 当前活跃进度文档 = doc/viewer2_optimize_plan.md
+- 本条目不构成授权: 上述核查与任何代码改动都要先获同意, 落盘前按 §3 给清单 + diff
+
+viewer2 主任务·只读核查完成(2026-10-04): dir 接口"绑定"搬到服务端的影响面
+- 查过(证据): main.js:290-302/305-322/458-461, index.html:128-139, viewer-api.js:28-39, markTag-ctrl.js:60-65/100-120,
+  markTag.html:5-9/17-36, viewerDir.js:36-58/219-249, action/viewer2.js:27-105, route.js:115-128
+- 已完成: 结论已写进 doc/viewer2_optimize_plan.md §7.6 + §10 变更记录; 并更正 §7.5(:145-146)
+- 关键结论: ①模板 index.html:131/134-137 与搜索 main.js:294-297 **依赖展开后的对象** ⇒ 客户端这步必须保留(用户同日更正),
+  本次只改**数据来源**(dirDataMap[getImgKey(o.f)] -> 挂在该图片项上的属性)
+  ②服务端**无需新数据源**: viewerDir.getDir(:234-241) 已按 getImgKey 建好裸 map, 本文件自带 getImgKey(:31-33)
+  ③markTag 弹窗走自己的 GET /stock/viewer2?img=(markTag-ctrl.js:60-62) + markTag.html:5-9 的 /stock/system2, 与本次改动无关
+  ④route.js:118 只有 POST /stock/viewer2/dir, **不存在遗留 GET /dir**; 用户所指疑似 action/viewer2.js:37-40 的
+  GET /stock/viewer2?dir=(注释: 仅供对账/排查, 裸记录数组, 与列目录不同语义)
+- 未做(待授权): 补读 main.js:120-290 确认 dirDataMap / getImgKey 无其它使用 ⇒ 再给清单 + diff
+- 未动: src/**; .build/**; .user/**; package.json; git; 规则文件
+- 当前活跃进度文档 = doc/viewer2_optimize_plan.md(已更新 §7.5 / §7.6 / §10)
+- 本条目不构成授权
+
+viewer2 主任务·只读补充 + 落盘授权(2026-10-04)
+- 用户答复: ①"viewer2 外没有引用"; ②"副作用只是做了一个访问记录, 没影响" -> action/viewer2.js:92-98 写 setting.viewer.imgDir **保留**
+- 用户选择: "读 main.js:500-末尾, 然后落盘(副作用保留)" => 已获落盘授权(§7.7 的 5 文件 diff), 待读完尾部确认
+- 已完成: doc/viewer2_optimize_plan.md §7.7(落地方案, 含 3 个未关闭项) 已落盘; §10 变更记录那行**被用户拒绝, 未落**
+- 未做: 5 文件代码改动仍未落盘(本轮结束前执行); 运行验证未做
+- 未动: src/**; .build/**; .user/**; package.json; git; 规则文件
+- 当前活跃进度文档 = doc/viewer2_optimize_plan.md
+- 本条目不构成授权: 落盘范围仅限 §7.7 列出的 5 文件
+
+viewer2 主任务·落盘完成(2026-10-04): dir 接口绑定搬服务端 + 平铺 _* + 删顶层 map + POST->GET
+- 已完成(证据): 5 文件 9 处已改 —— viewerDir.js:243-257(挂 _tags/_system/_tradeInfo, 返回删 map);
+  action/viewer2.js:72-88(body->query, 字符串布尔兼容); route.js:118(post->get, 位置在 /:id? 之前);
+  viewer-api.js(getDir 改 jQuery GET + data); main.js(:20 删 getImgKey import, :67 删 dirDataMap 声明,
+  :303-319 bindViewerData 改读 o._*, :370 注释, :381 删 dirDataMap = res.map)
+- 自检: 全库搜 dirDataMap / res.map 在 src/** 已无残留; main.js:500-606 无 dirDataMap/getImgKey 引用
+- 新发现(未做): src/renderer/pages/viewer2/imgKey.js 现全库无引用(仅 viewerDir.js:30 注释提到) => 是否删文件待用户定
+- 未做: 运行验证(构建 renderer / 重启服务 / GET 冒烟) 未获授权; doc §10 那行变更记录被用户拒过, 未补
+- 未动: .build/**; .user/**; package.json; git; 规则文件
+- 当前活跃进度文档 = doc/viewer2_optimize_plan.md(§7.5 / §7.6 / §7.7 / §8 已更新)
+
+viewer2 主任务·新问题(2026-10-04): GET /stock/viewer2/dir 响应 1 秒多 —— 只读核查阶段
+- 用户原话: "服务端响应这个请求 http://127.0.0.1:3300/stock/viewer2/dir?dir=E:\dev\simg\目标行情\2026-09&isReverse=true&isOrigin=true 持续了 1 秒多点, 有优化的地方吗";
+  用户补充: "而在 listDir 的解析与排序 —— 这个地方确实消耗大, 我以前是用 json 缓存了结果"
+- 已完成(只读核查, 证据): viewerDir.js:61-113(_sort —— :65-67 比较器内 +moment(a.d)/+moment(b.d) 每次比较都构造 moment;
+  :90-103 isMerge 双循环 最坏 O(n^2)); :116-140(_sortByCodeAndDate —— lodash groupBy + 组内按 c 排序 + 组间 sort);
+  :143-158(listDir —— readdirSync 全量重扫, isOrigin 时再 slice().sort(a.c-b.c));
+  :36-58(supplement —— 每文件 2 次 regex + 2 次 replace + 1 次 moment 解析);
+  viewerDb.js:208-222(getByDir —— img LIKE 前缀(两种分隔符各查一次) + 每行 rowToRecord(最多 3 次 JSON.parse) + isDirectChild 过滤)
+- 已完成(交代): doc §7.8 初稿被用户拒绝, 未落盘; 上一条"新问题"log 条目因锚点重复写入失败, 本轮补上
+- 未做(待授权): 读 viewerDb.js:120-180 的 selDir SQL + scripts/migrations/001_viewer_from_json.js 的建表/索引
+  => 判定 LIKE 是否走索引(会不会全表扫 107,861 行); 以及是否允许加分段计时代码实测
+
+viewer2 主任务·实测 + 落盘第 1 步(2026-10-04): _sort 比较器去掉 moment
+- 用户原话: "只落第 1 步（_sort 字符串比较），我重启服务看降到多少"; 用户此前补充: "而在 listDir 的解析与排序 —— 这个地方确实消耗大, 我以前是用 json 缓存了结果"
+- 已完成(实测, 手法: $env:ELECTRON_RUN_AS_NODE=1 + electron -e(本机 node ABI=115 装不上 electron-v132 的 .node), DB readonly=true;
+  目录 = E:\dev\simg\目标行情\2026-09):
+  png=7195; db 全表 107,876 行; 该目录记录 3622 条
+  getByDir SQL = 7~9ms, EXPLAIN QUERY PLAN = "MULTI-INDEX OR + 2x SEARCH viewer USING COVERING INDEX sqlite_autoindex_viewer_1 (img>? AND img<?)" => **走索引, 非全表扫**
+  (第一版 EXPLAIN 报 SCAN viewer 是我 ESCAPE 引号没构好导致的假阴性, 已作废)
+  3 列 JSON.parse = 1.6ms; supplement 的 moment(fmt) x7195 = 57.9ms;
+  _sort 比较器 +moment(a.d) n=7195 = **440.8ms** vs 同一排序改字符串比较 = **1.3ms**
+  => 1 秒里的主因 = 排序比较器里的 moment; 其余: supplement ~58ms + isMerge/groupBy/readdirSync(未测) + 序列化
+- 已完成(落盘): src/server/helper/viewerDir.js:64-69 —— images.sort 比较器由 +moment(a.d)-+moment(b.d) 改为 a.d 字符串比较
+  (d 恒为定长 "YYYY-MM-DD" ⇒ 字典序 = 时间序); moment 的 import **保留**(supplement 仍在用)
+- 未做(待授权): ② supplement 改原生 Date(省 ~58ms, 需先在真实文件名上逐值比对 d/c); ③ isMerge:90-103 / groupBy / readdirSync 分段计时;
+  doc §7.8(用户拒绝过那一稿, 至今未记)
+- 【验收】用户 2026-10-04 口述: "很好，改善明显"—— 重启服务后 GET /stock/viewer2/dir(dir=…\目标行情\2026-09, isReverse=true&isOrigin=true)
+  的耗时改善已由用户实测确认【证据 = 用户口述, 未取到毫秒数】⇒ src/server/helper/viewerDir.js:64-70 去 moment 这一步 **已完成并验收**
+- 未做(待授权): 把实测表 + 本次验收写进 doc/viewer2_optimize_plan.md §7.8(等用户点头); ② supplement 原生 Date; ③ isMerge/groupBy/readdirSync 分段计时
+- 本条目不构成授权
+- 未动: .build/**; .user/**; package.json; git; _test/**; 规则文件
+- 当前活跃进度文档 = doc/viewer2_optimize_plan.md
+- 本条目不构成授权
+- 未动: src/**; .build/**; .user/**; package.json; git; 规则文件
+- 本条目不构成授权
+- 本条目不构成授权
+
+viewer2 主任务·方案定稿(2026-10-04): dir 接口把裸记录平铺到图片项上, 加 `_` 前缀
+- 用户原话: "item.rec = map[getImgKey(item.f)]; 这个可以继续拆成 item.tags=...; item.system....; item.tradeInfo=...." +
+  "服务器端的 tags 属性加个 _ 前缀, item._tags"
+- 定稿: 服务端 item._tags = rec.tags / item._system = rec.system / item._tradeInfo = rec.tradeInfo(均为**裸值**, 不挂整条 rec);
+  客户端 bindViewerData 只把**读取来源**从 dirDataMap[getImgKey(o.f)] 换成 item._*, 加工结果照旧写 o.tags/o.system/o.tradeInfoText
+- 已完成: 已写进 doc/viewer2_optimize_plan.md §7.5(:142-146) + §7.6(待定项 ④ 二次绑定风险 => 已由 `_` 前缀解决) + §10
+- 未做(待授权): 补读 main.js:120-290 等(确认 dirDataMap / getImgKey / tradeInfoText 的其它使用) => 再给清单 + diff
+- 未动: src/**; .build/**; .user/**; package.json; git; 规则文件
+- 当前活跃进度文档 = doc/viewer2_optimize_plan.md
+- 本条目不构成授权
+
+
+viewer2 主任务·新问题只读定位(2026-10-05): 页面初始化发 2 次 GET /stock/viewer2/dirs
+- 用户原话: "页面初始化，发现页面有两个 http://127.0.0.1:3300/stock/viewer2/dirs 请求"; 用户授权档位 = 只读定位(main.js 启动段 + historyModel.js + viewer-api.js)
+- 已完成(只读定位, 证据 = 读到): 根因 = 启动时 loadDirs() 被调用了 2 次
+  * main.js:583 historyModel.init(viewerVm.history || []) -> historyModel.js:39-42 init 调 this.cb() -> :13-16 cb 调 this._cb()
+    -> 命中 main.js:566 注册的 change 回调 -> 回调末尾 :573 scope.loadDirs() = 第 1 个请求
+  * main.js:594 scope.loadDirs() = 第 2 个请求(注释写"首次拉", 实为冗余: on("change") 是单回调覆盖且 init 无条件 cb())
+  * viewer-api.js:82-84 listDirs() 无缓存/无在飞去重 => 两次都是真请求
+  * 另两处会发 /dirs 的点(本次不涉及): main.js:500 addDir / :533 remove, 均经 change 回调
+- 已完成(落档): doc/viewer2_optimize_plan.md 新增 §7.9(结论 + 证据 + A/B/C 三方案)
+- 未做(未获授权): 修 —— A 删 main.js:594 / B loadDirs 在飞去重 / C 两者都做
+- 更新(2026-10-05, 用户口述): **A 已由用户自行修改**("我已经按A修改了")【未核实: 本轮未读 main.js 复核】;
+  B 未做 —— 用户原话"但是B，我没有理解" => 本轮只做 B(在飞去重)的原理说明, 不落盘; C 亦未做
+- 决定(2026-10-05, 用户否决): **B 不做** —— 用户原话"B有点过度设计了，非正常使用场景" => C 随 B 作废;
+  本项修法以 **A(删 main.js:594)** 收尾; doc/viewer2_optimize_plan.md §7.9(:237-239) + §8(:260) 已同步
+- 未动: src/renderer/**; src/server/**(本轮只读); .build/**; .user/**; package.json; git; _test/**; 规则文件
+- 未动: src/**; .build/**; .user/**; package.json; git; _test/**; 规则文件
+- 当前活跃进度文档 = doc/viewer2_optimize_plan.md
+- 本条目不构成授权
+
+
+端口可配置化--只在 src 内只读定位(2026-10-05)
+- 用户原话: "只查看仓库src目录，当前项目服务器端口是3300，我想改成可配置性"; 授权 = 只读 src/**(+ .clinerules §6 预授权: 读 log.md / doc/**、写 doc 与 log.md)
+- 已完成(只读定位, 证据 = 读到): src 内端口相关共 8 处 ——
+
+端口可配置化--方案修订(路 A + 精简) + 落盘 + 验证(2026-10-05)
+- 用户原话: "但我记得我基本不用根json，根 json 是备份，libs 里的 json 是实际用到的"; 选定项 = "路 A + 精简：连我加的 readRuntimeConfig() 一起撤掉，端口只来自 libs 那份 + 3300 兜底";
+  追加指示: "json 里 继续使用 \"server\": { \"port\": 3309 }, 这个不用改"
+- 已完成(落盘, 仅 1 文件): src/libs/config.js —— 删 :6 `import fs from "fs";`; 删 readRuntimeConfig() 及其调用(原 :14-29, 16 行, 含 const runtimeConfig);
+  :19 改 `const rawPort = (config.server && config.server.port) || config.SERVER_PORT;`(兼容大写 SERVER_PORT); :20 `Number(rawPort) || 3300`
+- 已完成(验证 3 项, 证据 = 实测/读到): ① 读回 src/libs/config.js:1-40 —— 无 fs / 无 runtimeConfig, :11 ROOT_DIR 原位, :23-31 下游路径不变, :45 SERVER_PORT 在 spread(:34) 之后覆盖
+  ② src 全量检索 readRuntimeConfig|runtimeConfig = 0 命中; config.js 内 `fs.` = 0 命中  ③ node 实测: raw= 3309 => SERVER_PORT= 3309, LOAD_PROTOCOL=http://localhost:3309
+- 已完成(背景核实, 证据 = 读到): 根 json 在本轮之前"只写不读" —— 唯一写者 src/libs/get-baidu-token.js:40-42(token 刷新回写);
+  新 token 进程内无人读回(src/libs/baidu-ocr.js:13 取内置那份, :56-58 只改内存变量) => 根 json 实为人工备份/比对, 与用户判断一致
+- 已完成(只读 git 核查, 同任务上一轮, 本轮未重复执行): 两份 config.json 均被 .gitignore:35(裸模式)忽略且从未提交(check-ignore / status --ignored / ls-files / log --all 四项)
+- 已完成(落档): doc/port_configurable_plan.md —— 顶部状态行改写; 新增 §3.0(最终定稿)并把 A 版三级优先级划删; §3.4 项 4(打包读不到根 json)作废; §3.1 标题"未落盘"改为"已落盘";
+  §4 新增 3 条(落盘验证/git 核查/撤销项) + 旧"未做/下一步/未关闭项①"三项划删; §5 新增本轮 1 条
+- 撤销/被否: 运行时读根 config.json 的 readRuntimeConfig()(用户判定根 json 仅作备份) => 失去"改端口免重新构建"的能力(取舍已确认)
+- 未做: 跑构建 / 启动 / 语法校验(用户"我自己测试"); 未动两份 config.json(用户明确指示不用改)
+- 下一步(未获授权): 用户自测(改 src/libs/config.json 的 server.port 后重新构建, 看 http://localhost:<port> 是否生效)
+- 改动文件: src/libs/config.js; doc/port_configurable_plan.md; log.md
+- 未动: 根 config.json; src/libs/config.json; src/server/**; src/renderer/**; .build/**; .user/**; package.json; git; _test/**; 规则文件
+- 当前活跃进度文档 = doc/port_configurable_plan.md
+- 本条目不构成授权
+  * src/libs/config.js:14 const SERVER_PORT = 3300; :16 LOAD_PROTOCOL = http://localhost:${SERVER_PORT}; :41 导出 SERVER_PORT
+  * src/libs/config.js:9,30 import ./config.json 并被 {...config} spread, 但 SERVER_PORT 字面量写在 spread 之后 => 在 config.json 里写同名键无效(会被覆盖)
+  * src/server/index.js:18 const SERVER_PORT = 3300 (仅 start(port) 兜底; main.js:32 已传 config.SERVER_PORT)
+  * src/libs/stockUrl.js:16 硬编码 http://localhost:3300/web/stock_c.html
+  * src/renderer/pages/stock/c/main.js:56 硬编码 http://localhost:3300/web/stock_concept.html
+  * src/renderer/pages/stock/index/index.html:17-19 三处 //127.0.0.1:3300/xxx.html (静态 HTML 硬编码)
+  * 既有正确范式: src/renderer/pages/index/tool-bar-ctrl.js:48 用 config.SERVER_PORT => 改造模板
+- 已完成(只读定位): 全量 grep 递归 src(模式 3300|127.0.0.1|localhost) => 除上述外 src 内无其它端口硬编码
+- 已完成(建档): 新建 doc/port_configurable_plan.md (顶部状态 = 进行中), 内含 目标/背景证据/进度四态/A·B·C 三方案
+- 未做(未获授权): src/** 任何改动; 方案 A 依赖的 src 之外核实(根 config.json 是否存在、webpack DefinePlugin/devServer 端口、package.json、.user/setting.json 是否存过带端口绝对 URL)
+- 未关闭项: 方案 A(单一来源 + 运行时配置, html 改相对路径; 推荐) / B(环境变量·启动参数) / C(仅集中化到 config.SERVER_PORT) 待用户选定
+- 未动: src/**; .build/**; .user/**; package.json; git; _test/**; 规则文件; doc/viewer2_optimize_plan.md(viewer2 任务本轮未动, 状态不变)
+- 当前活跃进度文档 = doc/port_configurable_plan.md (本任务); viewer2 任务文档本轮未更新
+- 本条目不构成授权
+
+端口可配置化--方案 A 定稿 + diff 草案(2026-10-05, 同一任务, 续上一条)
+- 决定(用户选定): **方案 A** = config.js 从运行时 <ROOT_DIR>/config.json 读 server.port, 三级回落(运行时 > 内置 config.json.SERVER_PORT > 3300)
+- 已完成(补充只读核实, 证据 = 读到):
+  * fs 在 renderer 打包中可用 => src/renderer/pages/csd/main.js:22 / viewer/main.js:21 / review/main.js:25,26 已直接 import jsono(依赖 fs)
+  * stock/c 与 stock/index 均为 electron renderer => 其 index.html:9 / :8 含 /set_node_modules_path.js(由 src/server/index.js:38 提供) => import config 安全
+  * stockUrl.js 唯一调用点 = src/renderer/pages/index/view-stock-ctrl.js(electron 页)
+  * src 顶层只有 libs/main/renderer/server => 无 src/web/; /web/*.html 与 淘县*.html 在 src 之外
+  * renderer 页 import config 的约定: src/renderer/pages/index/tool-bar-ctrl.js:10 = '../../../libs/config'; 4 级回溯先例 = stock/diary/main.js:26
+- 已完成(草案, 未落盘): 5 文件完整 diff 已提交用户 —— config.js(三级回落+ROOT_DIR 上移) / server/index.js:18(→config.SERVER_PORT) / stockUrl.js:16(→config.LOAD_PROTOCOL) / stock/c/main.js:56(同) / stock/index/index.html:17-19(→根相对 /xxx.html); 已写入 doc/port_configurable_plan.md §3.1
+- 决定(口径修正): html 改**根相对路径**(/xxx.html)而非普通相对路径 —— 原绝对 URL 指向服务器根, 普通相对路径会落到页面目录 => 404
+- 否决(原因): 用 .user/setting.json 承载端口 => 循环依赖(src/libs/setting.js:9 import config, :11 顶层即取 config.USER_DIR)
+- 未做(未获授权): src/** 任何改动(含上述 5 文件 diff 草案, 等用户二次确认); src 外只读核实(根 config.json 是否存在、package.json 脚本/入口是否另有写死端口、.user/setting.json 是否存过带 3300 的绝对 URL)
+- 未关闭项: 上述 diff 草案的二次确认; 【假设未核实】运行时承载文件 = <ROOT_DIR>/config.json(依据 get-baidu-token.js:40 + config.js:12 注释)
+- 未动: src/**; .build/**; .user/**; package.json; git; _test/**; 规则文件; doc/viewer2_optimize_plan.md
+- 当前活跃进度文档 = doc/port_configurable_plan.md
+- 本条目不构成授权
+
+端口可配置化--src 外与 .build 端口全盘点(2026-10-05 第 2 轮, 只读, 同一任务, 续上一条)
+- 本轮授权: 用户授权读 src 外相关文件 + .build/, 并提示"开发构建也涉及到端口"; 仍**未授权任何落盘**
+- 已完成(证据 = 读到):
+  * dev/构建侧端口全盘点: 9081 = .build/webpack/dev-runner.js:178(devServer.port) + .build/webpack/renderer.config.js:120(HMR client '...&port=9081') **两处必须一致**; 5858 = .build/webpack/dev-runner.js:214('--inspect=5858'); 8090 = .build/webpack/web.config.js:84,118,139 + web-dev-runner.js:68(声明但未被使用)/133 + web.front.config.js:62,91 + web.server.config.js:61,90; 3301 仅 .build/webpack/web.config.js:29 陈旧注释
+  * 根 config.json **存在**(458B): 仅 api.{baidu,tushare} + dir.randomBgImg, **无 server 键** => 方案 A 承载文件假设成立, 新增 server.port 零行为变化
+  * src/server/server.js 仅 `server.start()`(无参) => web 分支(npm run start:web -> dist/web/server.js)回落 src/server/index.js:18 的 3300 => 该处改 config.SERVER_PORT 是**必须**非可选
+  * 两条端口链路互不依赖: dev-runner 用 WebpackDevServer(9081) 只作 HMR/静态且 devMiddleware.writeToDisk=true, 页面仍由 app 内 express 在 3300 提供 => 改 app 端口不破坏 dev
+  * package.json scripts 内无端口(--inspect 在 dev-runner.js); .build/build.js、.vscode/** 均无端口命中
+- 已完成(数据安全验证, 实测布尔): .user/setting.json 及 .user/ 下 images/SEL/viewer/viewerMap/viewerMap_R/hot/warn/todo/reader.json 全部 localhost=False 127.0.0.1=False :3300=False http://=False => **改端口不破坏既有数据**; viewer.json 等 248 处 "3300" 字样经抽样核实为时间戳/ID(如 id_1790701330081_...)误报, 非 URL
+- 未做(未获授权): 应用侧 5 文件 diff 落盘(src/**); dev 侧 6 个 .build 文件的任何改动; 跑任何构建/验证命令
+- 未关闭项: (1) 应用侧 diff 待二次确认; (2) dev/构建侧端口(9081/5858/8090)是否纳入可配置 —— 待用户选 A'/B'/C'(见 doc §3.5); (3) 【推断, 未核实】打包后根 config.json 不在 build.files(仅 dist/**/*) => 打包产物读不到运行时配置
+- 未动: src/**; .build/**; .user/**; package.json; git; _test/**; 规则文件; doc/viewer2_optimize_plan.md
+- 当前活跃进度文档 = doc/port_configurable_plan.md
+- 本条目不构成授权
+
+端口可配置化--范围定案: 构建侧不纳入(2026-10-05 第 3 轮, 同一任务, 续上一条)
+- 决定(用户原话): 「构建侧不纳入，但方案保存备用；只做应用端口」=> 范围 = B'(即原方案 A), 仅改 src 内 5 个文件; .build/** 本次不动
+- 已完成(文档): dev 侧 A'/C'/D' 三选项以"留档备用"形式保存在 doc §3.5(标题已改为【已定：不纳入】); doc 状态行/§4 进度同步
+- 已完成(本轮): 重读 5 个待改文件原文, 用于向用户复核最终 diff
+- 未做(未获授权): src/** 5 文件落盘; 跑任何构建/验证命令
+- 下一步(未获授权): 用户对 5 文件 diff 二次确认(明确"执行/可以改") => 落盘 => 按用户指定跑验证
+- 未关闭项: 【推断, 未核实】打包后根 config.json 不在 build.files(仅 dist/**/*) => 打包版回落内置 3300
+- 未动: src/**; .build/**; .user/**; package.json; git; _test/**
+- 当前活跃进度文档 = doc/port_configurable_plan.md
+- 本条目不构成授权
+
+端口可配置化--落盘(2026-10-05 第 4 轮, 同一任务, 续上一条)
+- 用户原话(授权): "落盘，但我自己测试，你不要跑其它的" => 授权 = 写 src 内 5 文件; 明确禁止跑任何构建/测试命令
+- 已完成(落盘, 证据 = 写入后逐处读回):
+  * src/libs/config.js:6 import fs; :12 ROOT_DIR 上移; :17-27 新增 readRuntimeConfig()(renderer 直接 return {}; 文件缺失/JSON 非法/无 server.port 一律静默回落)
+    :34 DEFAULT_SERVER_PORT = 3300; :37-38 三级优先级(runtimeConfig.server.port > config.SERVER_PORT > 3300) + Number() 兜底; :40 LOAD_PROTOCOL 不变
+  * src/server/index.js:18 const SERVER_PORT = config.SERVER_PORT (原硬编码 3300)
+  * src/libs/stockUrl.js:6 新增 import config from './config'; :18 => `${ config.LOAD_PROTOCOL }/web/stock_c.html?code=${ code }`
+  * src/renderer/pages/stock/c/main.js:15 新增 import config from '../../../../libs/config'; :58 => `${ config.LOAD_PROTOCOL }/web/stock_concept.html?name=${ concept }`
+  * src/renderer/pages/stock/index/index.html:17-19 三处 //127.0.0.1:3300/xxx.html => 根相对 /xxx.html
+- 已完成(链路复核, 证据 = 读到): src/libs/config.js:73-76(原有代码) renderer 分支 cfg = app.SHARED_CONFIG => 端口由主进程算出后下发渲染进程, 故 stockUrl.js / stock/c/main.js 自动跟随;
+  src/renderer/pages/index/tool-bar-ctrl.js:48 原本即 config.SERVER_PORT => 无需改
+- 已完成(文档): doc/port_configurable_plan.md 顶部状态行 + 授权行 + §4 进度四态(落盘证据/链路复核/未做/下一步/未关闭项) + §5 变更记录 —— 全部同步完成
+- 未做(用户要求): 跑任何构建/启动/语法校验命令 —— 用户原话"我自己测试"
+- 未做(范围外): .build/** 任何改动; 根 config.json 未加 server 键(用户自行配置即可生效, 代码侧无需再改)
+- 未关闭项: 【推断, 未核实】打包产物 build.files 仅 dist/**/* => 打包后读不到根 config.json, 回落 3300
+- 未关闭项: data/** 内历史 http://127.0.0.1:3300/... 文本是否被代码消费【未验证】—— 用户 2026-10-05 指示"不要查 json", 调查已停止, 不作为结论
+- 未动: src/**(本轮仅按 diff 改上述 5 文件); .build/**; .user/**; data/**; package.json; git; _test/**; 规则文件; doc/viewer2_optimize_plan.md
+- 当前活跃进度文档 = doc/port_configurable_plan.md
+- 本条目不构成授权
+
+端口可配置化--构建报错 + 代码全部回撤(2026-10-05 第 5 轮, 同一任务, 续上一条)
+- 用户原话: "构建报错"(随后贴出前端构建 4 条错误) → "代码修改，我全部回撤了，先这样，你更新下文档"; 本轮授权 = 仅写 doc/** 与 log.md(§6 预授权), 未碰 src
+- 已完成(记录, 证据 = 用户提供的报错文本): frontend (webpack 5.99.9) compiled with 4 errors ——
+  ① ./src/libs/config.js 7:0-24 Can't resolve 'path'; ② ./src/libs/jsono.js 10:0-20 Can't resolve 'fs'(父链 @ ./src/libs/config.js 8:0-31);
+  ③ ./src/libs/jsono.js 11:0-24 Can't resolve 'path'(父链同上); ④ stock_c.js from Terser plugin: Unexpected character '@' [external var "@electron/remote":1,0];
+  第 1~3 条的共同父链 = @ ./src/renderer/pages/stock/c/main.js 8:0-45 46:24-44
+- 已完成(分析, 【推断】仅按报错文本反推; **未读任何文件、未跑任何命令**): 本轮新增的 renderer 侧 import config 把 src/libs/config.js(顶部 :7 path / :8 jsono→fs,path) 拉进 frontend 包,
+  webpack 5 不再 polyfill node 核心模块 ⇒ 3 条 Module not found; 第 ④ 条与前者不同源, 改动前是否已存在未验证
+- 已完成(回撤, 用户执行, 我方未核实): 用户"代码修改，我全部回撤了" ⇒ src 内本轮全部改动(第 4 轮落盘的 5 文件 7 处 + config.js 精简版)按用户陈述已回撤;
+  **我方未读 src 复核**(当时档位 0) => 回撤后的实际代码状态 = 未核实
+- 未做: 本轮全程未跑任何构建/启动/语法校验命令; 回撤后构建是否通过 —— 未验证;
+  pages/index/tool-bar-ctrl.js 原本就 import config 却不报错的矛盾点 —— 未查(需读 .build/webpack/**)
+- 下一步(未获授权): 若重启该任务, 先解决"renderer 侧不能整包 import 带 fs/path/jsono 的 config.js"; 需授权只读清单 = src/libs/config.js, src/libs/jsono.js,
+  src/renderer/pages/stock/c/main.js, src/libs/stockUrl.js, .build/webpack/*.config.js(frontend 链), package.json(构建命令)
+- 已完成(落档, 本轮): doc/port_configurable_plan.md —— 顶部状态行改为"暂停/代码已全部回撤"; §3.0 标注"未生效, 仅留档"; §4 :128 与 :142 两条落盘记录标【已回撤】;
+  §4 :146~:147 两条加"已作废"标记; 新增"记录报错/回撤/未做/下一步"4 条 + 新章节 §4.1(报错逐字摘录 + 根因【推断】 + 4 个可选方向 + 待澄清点); §5 新增收尾 1 条
+- 改动文件(本轮, 仅文档): doc/port_configurable_plan.md; log.md
+- 未动: src/**(全部由用户回撤, 我方未碰); 根 config.json; src/libs/config.json; .build/**; .user/**; data/**; package.json; git; _test/**; 规则文件
+- 当前活跃进度文档 = doc/port_configurable_plan.md
+- 本条目不构成授权
+
