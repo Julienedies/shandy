@@ -115,7 +115,7 @@ export default function (app) {
     // ---- 以下为 viewer2: DB(shandy.db) 版新接口, 与上面的老接口并存 ----
     // 老接口验证通过后可整块删除本段(以及文件顶部 viewer2 的 import)
     app.get('/stock/viewer2/dirs', viewer2.dirs)     // 月份目录列表(读 setting.viewer.history), 须注册在 /:id? 之前
-    app.post('/stock/viewer2/dir', viewer2.dir)      // 列目录: fs 列图 + 该目录 DB 记录(取代客户端 _R/_V 缓存)
+    app.get('/stock/viewer2/dir', viewer2.dir)       // 列目录(纯查询): fs 列图 + 该目录 DB 记录; 必须注册在下面的 /:id? 之前
     app.post('/stock/viewer2/clean', viewer2.clean) // 接口 10: 服务端 fs.existsSync 校验 + 批量删坏记录
     app.post('/stock/viewer2/move-to-trash', viewer2.moveToTrash)     // 接口 8: 图片移回收站(服务端 fs)
     app.post('/stock/viewer2/mark-quotation', viewer2.markQuotation)  // 接口 9: 标记行情(服务端拷图 + 改记录)

@@ -15,7 +15,7 @@ import config from '../libs/config'
 
 import favicon from '../renderer/img/favicon.ico'
 
-const SERVER_PORT = 3300;
+const SERVER_PORT = config.SERVER_PORT;
 
 const app = express();
 const httpServer = http.Server(app);

@@ -17,7 +17,6 @@ import "@julienedies/brick/dist/brick.css";
 import "../../js/common.js";
 
 import api from "./viewer-api";
-import getImgKey from "./imgKey";
 import utils from "../../../libs/utils";
 
 import backTop from "../../js/back-top";
@@ -65,9 +64,10 @@ brick.reg("mainCtrl", async function (scope) {
 	let isFilterByMark = false; // 根据图片是否被标记进行过滤
 	let filterInput = ""; // 过滤关键词
 
-	let dirDataMap = {}; // 当前目录的 DB 记录 map(键=imgKey), 替代原来的 _V 本地缓存
 	let urlsByDayMap = {}; // 图片按日期分组map
 	let viewDate; // 要查看的日期
+	
+	let viewerVm = {};
 
 	let tagsMap = {}; // 以tag id 为Key 生成 tags Map
 	let systemMap = {}; // 以system id 为key 生成 system Map
@@ -90,7 +90,6 @@ brick.reg("mainCtrl", async function (scope) {
 
 	// setting 也走 HTTP(GET /stock/setting): 浏览器里没有 fs
 	// (原来是在模块顶层同步读本地 setting, 见本文件顶部说明)
-	let viewerVm = {};
 	try {
 		let settingRes = await api.getSetting();
 		viewerVm = settingRes.viewer || {};
@@ -255,8 +254,8 @@ brick.reg("mainCtrl", async function (scope) {
 	// 预设过滤
 	scope.searchForSelf = function (e) {
 		let $th = $(this);
-		let $input = $th.parent().prevAll('input[type="search"]');
-		$input.val($th.text());
+		let $input = $th.prevAll('input[type="search"]');
+		$input.val($(e.target).text());
 		scope.onFilterByInput.apply($input);
 	};
 
@@ -302,20 +301,19 @@ brick.reg("mainCtrl", async function (scope) {
 		});
 	}
 
-	// 把服务端返回的 DB 记录 map 绑定到当前目录的图片数组上
-	// map 形态: { "<imgKey>": {tags:[id], system:[id], tradeInfo} }, 替代原来的 _V 本地缓存
+	// 把服务端挂在每条图片项上的裸记录加工成页面要用的形态(取代原来的本地 _V 缓存 map 查找)
+	// 来源 = 服务端写在项上的 _tags / _system / _tradeInfo(裸 id, 见 doc/viewer2_optimize_plan.md §7.5);
+	// 这里只读 _*、不写 _* => 同一批 item 被重复调用(传数组的 _init / viewer-close 重拉后)结果一致
 	function bindViewerData(urls) {
 		urls = urls || scope.urls;
 
-		urls.forEach((o, i) => {
-			// 附加标签信息 和 交易系统信息; 库里没有该图(没标记过)时按空值处理
-			let localCacheValue = dirDataMap[getImgKey(o.f)] || { tags: [], system: [] };
-
-			o.tradeInfoText = localCacheValue.tradeInfo;
-			o.tags = (localCacheValue.tags || []).map((v) => {
+		urls.forEach((o) => {
+			// 附加标签信息 和 交易系统信息; 库里没有该图(没标记过)时服务端给的是空数组
+			o.tradeInfoText = o._tradeInfo;
+			o.tags = (o._tags || []).map((v) => {
 				return tagsMap[v];
 			});
-			o.system = (localCacheValue.system || []).map((v) => {
+			o.system = (o._system || []).map((v) => {
 				return systemMap[v];
 			});
 		});
@@ -370,7 +368,7 @@ brick.reg("mainCtrl", async function (scope) {
 	
 
 	// 拉取某目录的图像清单 + 该目录全部 DB 记录(取代 helper.getImages + helper.getViewerCacheJo)
-	// res 形态: {urlPrefix, urls, map, bad, error}
+	// res 形态: {urlPrefix, urls, bad, error}; 每项自带 _tags/_system/_tradeInfo(裸值, 见 doc/viewer2_optimize_plan.md §7.5)
 	async function loadDirData (dir) {
 		let res = await api.getDir(dir, { isReverse, isOrigin });
 
@@ -380,8 +378,6 @@ brick.reg("mainCtrl", async function (scope) {
 		(res.urls || []).forEach((v) => {
 			v.src = `/file/?path=${ encodeURIComponent(v.f) }`;
 		});
-
-		dirDataMap = res.map || {};
 
 		// 文件名解析失败: 旧版会逐个 alert 后跳过(中断式), 这里改成一次性提示 + 控制台明细
 		if (res.bad && res.bad.length) {
@@ -542,7 +538,7 @@ brick.reg("mainCtrl", async function (scope) {
 	// 可添加目录列表(服务端扫盘候选): 全部走 HTTP
 	// ------------------------------------------------------------------------------------------------
 
-	scope.candidates = {};
+	scope.candidates = {};  // 候选添加目录
 
 	scope.loadDirs = async function () {
 		let res;
@@ -596,7 +592,7 @@ brick.reg("mainCtrl", async function (scope) {
 		scope.$elm.find("#interval").val(scope.viewerVm.interval);
 	});
 
-	scope.loadDirs();           // 首次拉"根 + 可添加候选"
+	//scope.loadDirs();           // 首次拉"根 + 可添加候选"
 });
 
 brick.reg("viewerListCtrl", listCtrl);

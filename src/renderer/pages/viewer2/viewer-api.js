@@ -21,20 +21,19 @@ export default {
 
     /**
      * 列目录: 服务端 fs 列图 + 该目录(含子目录)全部 DB 记录
+     * 每项自带 _tags / _system / _tradeInfo(裸值, 见 doc/viewer2_optimize_plan.md §7.5)
      * @param dir {String} 月目录绝对路径
      * @param [conf] {Object} {isReverse, isOrigin}
-     * @returns {Promise<{urlPrefix, urls, map, bad, error}>}
+     * @returns {Promise<{urlPrefix, urls, bad, error}>}
      */
     getDir (dir, conf = {}) {
         return request({
             url: `${ BASE }/dir`,
-            type: 'post',
-            contentType: 'application/json',
-            data: JSON.stringify({
+            data: {
                 dir: dir,
                 isReverse: conf.isReverse !== false,
                 isOrigin: !!conf.isOrigin
-            })
+            }
         });
     },
 

@@ -70,8 +70,8 @@ export default {
     // 列目录: 服务端 fs 列图 + 该目录【直接子级】的 DB 记录(C 回收站不算)
     // 取代客户端原来的 helper.getImages() + helper.getViewerCacheJo()(本地 _R / _V 缓存)
     dir(req, res) {
-        let body = req.body || {};
-        let dir = body.dir;
+        let query = req.query || {};
+        let dir = query.dir;
 
         if (!dir || typeof dir !== 'string') {
             res.status(400).json({ error: '缺少 dir 参数' });
@@ -81,9 +81,10 @@ export default {
         try {
             // isReverse / isOrigin 语义与旧 helper.getImages 的 conf 完全一致
             // (旧的 isRefresh 是"绕过 _R 磁盘缓存", 服务端已无缓存, 直接忽略)
+            // GET 的 query 全是字符串: 'false' / 'true' 要与原来 JSON body 的布尔同义
             let result = viewerDir.getDir(dir, {
-                isReverse: body.isReverse !== false,
-                isOrigin: !!body.isOrigin
+                isReverse: query.isReverse !== 'false' && query.isReverse !== false,
+                isOrigin: query.isOrigin === 'true' || query.isOrigin === true
             });
 
             // 记录"当前目录"(取代客户端原来的 setting.refresh().set('viewer.imgDir', dir)):

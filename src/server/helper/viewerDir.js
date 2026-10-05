@@ -63,7 +63,10 @@ function _sort (images, isReverse, chunkSize, isMerge = true) {
 
     // 先按时间排序
     images.sort((a, b) => {
-        return +moment(a.d) - +moment(b.d);
+        // d 恒为 "YYYY-MM-DD"(supplement 从文件名捕获) —— 定长 ISO 字符串的字典序 = 时间序,
+        // 故这里直接比字符串。原写法在比较器里构造 moment(O(n log n) 次),
+        // 实测 n=7195 时 440ms → 1ms(2026-10-04, 见 log.md)。
+        return a.d < b.d ? -1 : (a.d > b.d ? 1 : 0);
     });
 
     // 按照日期分组
@@ -240,11 +243,20 @@ export default {
             };
         });
 
+        // 把记录直接挂到每条图片项上(用户 2026-10-04 要求): 客户端不必再算 getImgKey + 查 map;
+        // `_` 前缀 = 不与客户端加工后的 tags/system 撞名(客户端只读这三个字段, 不写)
+        list.forEach(function (item) {
+            let rec = map[getImgKey(item.f)];
+            item._tags = (rec && rec.tags) || [];
+            item._system = (rec && rec.system) || [];
+            item._tradeInfo = rec && rec.tradeInfo;
+        });
+
         return {
             urlPrefix: `/img/${ name }/${ date }/`,   // 预留给将来的 /img 静态路由; 现在客户端仍用 file://
             urls: list,
-            map,
             bad
+            // 顶层 map 已取消: 数据已挂到 urls 每项上, 不再重复发一份(用户 2026-10-04 确认)
         };
     },
 
