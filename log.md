@@ -1112,3 +1112,38 @@ viewer2 主任务·新问题只读定位(2026-10-05): 页面初始化发 2 次 G
 - 当前活跃进度文档 = doc/port_configurable_plan.md
 - 本条目不构成授权
 
+## (2026-10-05) viewer2 客户端缓存 —— 讨论 + 口径确认（本轮系上一任务的延续，不改本标题下的历史记录）
+
+- 已完成(用户口径确认, 本轮): 用户原话 **"我想在本地客户端保存请求的数据，除非发生切换目录、数据反转，按原始时间排序变更，都不发起新请求"**
+  ⇒ 与 doc/viewer2_optimize_plan.md §7.2 已议的 key = `目录|isReverse|isOrigin` **一致**（即用户此前说"再考虑考虑"的那版 Step 1 现被采纳）；
+  复杂度评估（我方给出, 属评估非实测）：不高 —— 改 2 个文件（viewer2/main.js、viewer2/markTag-ctrl.js）、**服务端 0 改动**、约 30~50 行
+- 已完成(用户发现, **未核实**): 用户原话 **"我发现无效请求主要就是这里触发，scope.resetTheFilter"**（背景："很多次数据没有任何变化，也会重新发起 api.getDir 请求"）
+  ⇒ 已记入 doc/viewer2_optimize_plan.md §7.3 新增第 5 条（标【未核实】，含待核实清单：定义 / 全部调用点 / 是否触发 scope.init 字符串入口）
+- 已完成(我方给出、**尚未落盘**的 3 个必须配套项): ① 缓存须存"干净快照/深拷贝"（现链路会改写 tags、补 src、动数组顺序）；② 关大图(main.js:334)不再重拉 ⇒ 必须同时做标签就地更新（markTag 成功回调 → viewer-record-changed → 只重渲染当前列表）；③ 失效点清单（moveToTrash / markQuotation / clean / 外部改盘）
+- 已完成(文档): doc/viewer2_optimize_plan.md §7.3 新增第 5 条(:120)
+- 未做: 客户端缓存 **零代码落盘**（src/** 一行未动）；`resetTheFilter` **未读**；运行验证未做
+- 未关闭: 磁盘持久化缓存（用户提过"以前是用 json 缓存了结果"）是否要做 —— 我方建议内存版先跑顺再评估
+- 下一步(**未获授权**): 只读核实 `resetTheFilter` 的定义与全部调用点 → 再出"文件清单 + 每处改什么 + diff"
+- 改动文件(本轮): src/renderer/pages/viewer2/main.js(7 处) + doc/viewer2_optimize_plan.md + log.md —— **服务端 src/server/** 零改动**
+- 未动: src/server/**; src/renderer/pages/viewer2/{index.html, list-ctrl.js, attach-ctrl.js, markTag-ctrl.js, viewer-api.js}; .build/**; .user/**; data/**; package.json; git; _test/**; 规则文件
+- 追加(我方只读核实, 本轮): `resetTheFilter` = 页面“重置”按钮的处理函数(viewer2/index.html:72) → 定义 main.js:241-245 → onFilterByInput(:219-227) 的 else 分支 → **scope.init() 发请求**;
+  另核出 4 个同类“过滤态变化却请求”点 = main.js:197 onFilterByMarked / :209 onFilterByTag / :225 onFilterByInput / :236 search; 用户方案下这三类可改本地 _init(过滤结果)(全量仍在 scope.urls) ⇒ 已写入 doc §7.3 新增第 5/6 条
+- 已核实(读 main.js:296-500, 本轮): ① scope.init() 无参 → _init(undefined) → 目录分支(:426-441) → dir=dir||scope.imgDir → api.getDir(:437) 请求 ⇒ “清过滤也整目录重拉”确凿;
+  ② _init 数组分支 :418 `scope.urls = urls` 直接赋值, 而调用方传的是过滤子集(:213/:222/:233)或单日子集(:355/:363/:476) ⇒ **scope.urls 不保证全量**, 故“清过滤零请求”需先另存 scope.allUrls
+- 新发现(【读到】, 本轮): ③ viewer-close 回调(:329-339) `await loadDirData(scope.imgDir)` **未接收返回值** ⇒ 结果被丢弃, 之后 bindViewerData/_init 用旧数组 ⇒ **关大图这次请求对页面无影响**(最频繁的一次纯无效请求); 【推断】若 markTag-ctrl 未就地改 scope.urls, 则“关大图后看不到刚打的标签”(未核实);
+  ④ :461 `filterInput=''` 后紧跟 :463 `if (filterInput)` ⇒ :463-465 死代码
+- 未做: 以上仅为只读核查, src/** 一行未改; 运行验证未做
+- 已完成(代码落盘, 用户当轮授权, 只改 1 个文件): src/renderer/pages/viewer2/main.js 【**文件清单 = 就这一个; 服务端 0 改动**】
+  ① `:66-67` 新增 `scope.allUrls` 语义注释; ② `:197` onFilterByMarked → `_applyFilter()`; ③ `:203-216` onFilterByTag 两分支合并后 → `_applyFilter()`(撤掉原来基于“已过滤的 scope.urls”的二次过滤);
+  ④ `:219-222` onFilterByInput → `_applyFilter()`(原 else 分支就是“数据没变也请求”的正源); ⑤ `:225-228` search → `_applyFilter()`; ⑥ `:294-318` 新增 _applyFilter();
+  ⑦ `:470` 目录分支新增 `scope.allUrls = urls`(bindViewerData 之后、标记过滤之前)
+- 回读核对(已做): 四处入口已改; _applyFilter 就位; 剩余 scope.init( 仅 :176 refresh / :187 reverse / :193 toggleOrigin / :521 :533 :540 :543 目录切换 / :606 启动 —— 全部属用户方案允许请求的事件
+- 未做(用户当轮明确不动): :332 关大图回调(“关掉大图的回调不用动”)、:461-465(用户原话“是我测试用, 留着”)、viewForDay(:353-356 既有行为)
+- 未做(运行验证): 未跑语法校验/构建/页面手点 ⇒ “5 个入口不再发 /stock/viewer2/dir” 仅为代码级结论, 未经实测
+- 已完成(文档): doc §7.2 标题 → “子集已落盘，其余已放弃” + 2026-10-05 落地记录(含用户放弃原话); §7.3-6 改法行 → 已落盘; §8 快照 :259/:264→两行/:265(其余=已放弃)/:266(Step 2 前提已放弃)/:276(下一步 ② 标已放弃)
+- 用户决定(2026-10-05, 原话): “去除了无效的请求后，之前讨论的其它修改意义不大了，可以放弃。等我测试 ok，第一条子任务就算完成了” ⇒ **Step 1 其余部分(dirDataCache 整体缓存 / :332 关大图不再请求 / viewer-record-changed 就地更新) = 已放弃**; Step 2(回收站·标记行情的缓存失效)随之失去前提(文档标“未做·前提已放弃”)
+- 状态: 第一条子任务 = “过滤态本地化” —— **代码已完成并落盘, 待用户手点验收**; 我方运行验证未做(未构建 / 未手点 / 未跑语法校验)
+- 自查(已完成): ① 回读 7 处改动确认写入; ② 剩余 `scope.init(` 仅 refresh/reverse/toggleOrigin/目录切换/启动 ⇒ 符合用户方案; ③ 字节级自查: CR=621 / LF=621 ⇒ **行尾全为 CRLF(无混用)**, BOM=0(该文件本就无 BOM) —— 我上一轮口头报的“26 处 LF”是测量命令本身误差, 在此更正
+- 当前活跃进度文档 = doc/viewer2_optimize_plan.md
+- 本条目不构成授权
+
