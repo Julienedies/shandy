@@ -32,12 +32,12 @@ const publicPath = "";  // http://localhost:3301/web/
 
 const entry = {};
 
-//const entryJs = glob.sync(path.join(context, 'renderer/pages/+(stock|monitor|note|rp|rp2|system2|tags2|_test)/**/main.js')) || []
+//const entryJs = glob.sync(path.join(context, 'renderer/pages/+(stock|monitor|note|rp|system2|tags2|_test)/**/main.js')) || []
 const entryJs =
   glob.sync(
     path.join(
       context,
-      "renderer/pages/+(stock|monitor|memo|note|note2|rp|rp2|system2|tags2|viewer2|_test)/**/main.js"
+      "renderer/pages/+(stock|monitor|memo|note|note2|rp|system2|tags2|viewer2|_test)/**/main.js"
     )
   ) || [];
 
