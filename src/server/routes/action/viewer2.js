@@ -30,7 +30,7 @@ export default {
         let viewerDB = getDB();
 
         // 查询形态2 某个月份: 该月目录的【直接子级】记录(不含 C 子目录 = 回收站), 走 img 前缀索引
-        // 【仅供对账/排查】页面不用这条: 页面"查看某月图片"走 POST /stock/viewer2/dir(见本文件 dir())。
+        // 【仅供对账/排查】页面不用这条: 页面"查看某月图片"走 GET /stock/viewer2/dir(见本文件 dir())。
         // 对账注意: 本形态语义 = 仅直接子级; 旧 JSON 参考实现(_test/bak-20261002-viewer-db/viewerDb.js
         // getByDirFromJson)用的是 indexOf 前缀(含子目录) => 该月有 C 记录时两侧天然不等,
         // 重跑 _test/s2-*.ps1 看到 ?dir= 有差值时不要当回归(差值 = C 里的记录数)。

@@ -172,7 +172,6 @@ brick.reg("mainCtrl", async function (scope) {
 	scope.refresh = function (e) {
 		isRefresh = true;
 		isFilterByMark = false;
-		filterInput = "";
 		scope.init();
 		setTimeout(() => {
 			isRefresh = false;
@@ -227,21 +226,21 @@ brick.reg("mainCtrl", async function (scope) {
 		_applyFilter();
 	};
 	
-	// 重置过滤
+	// 重置按钮点击回调
 	scope.resetTheFilter = function (e) {
 		let $input = $(this).prevAll('input[type="search"]');
 		$input.val('');
 		scope.onFilterByInput.apply($input);
 	};
 
-	// 预设过滤
+	// 预设按钮点击回调
 	scope.setFilterInput = function (e) {
 		let $input = $(this).prevAll('input[type="search"]');
 		$input.val("焦点or龙头or昨日or最近");
 		scope.onFilterByInput.apply($input);
 	};
 	
-	// 预设过滤
+	// 预设标签点击回调，过滤显示
 	scope.searchForSelf = function (e) {
 		let $th = $(this);
 		let $input = $th.prevAll('input[type="search"]');
@@ -317,6 +316,14 @@ brick.reg("mainCtrl", async function (scope) {
 		scope._init(urls);
 	}
 
+	// 换目录时的重置: 搜索关键词 + 单日视图(集中一处, 只在"目录改变"的入口调用)
+	// 原来 filterInput 是在 _init 里被无差别清空 => 关大图重拉(viewer-close => _init())也会误清
+	function _resetForDirChange() {
+		filterInput = "";
+		viewDate = undefined;
+		$elm.find("#filterInput").val(""); // 同步搜索框显示(与 onFilterByTag :210/:213 同法)
+	}
+
 	// 把服务端挂在每条图片项上的裸记录加工成页面要用的形态(取代原来的本地 _V 缓存 map 查找)
 	// 来源 = 服务端写在项上的 _tags / _system / _tradeInfo(裸 id, 见 doc/viewer2_optimize_plan.md §7.5);
 	// 这里只读 _*、不写 _* => 同一批 item 被重复调用(传数组的 _init / viewer-close 重拉后)结果一致
@@ -342,16 +349,9 @@ brick.reg("mainCtrl", async function (scope) {
 	// });
 
 	// viewer关闭后，因为markTag标签改变，需要重新拉取本目录的 DB 记录并更新urls数据
-	scope.on("viewer-close", async function () {
-		if (scope.imgDir) {
-			try {
-				await loadDirData(scope.imgDir);
-			} catch (err) {
-				console.error(err);
-			}
-		}
-		bindViewerData(scope.urls);
-		scope._init(scope.urls);
+	// 注意"viewer-close"回调函数这里，改变的情况是1.标签改变; 2. 图片删除操作; 3: 行情标记
+	scope.on("viewer-close", function () {
+		scope._init();
 	});
 
 	// 按单日分类图片
@@ -442,7 +442,7 @@ brick.reg("mainCtrl", async function (scope) {
 		} else {
 			dir = dir || scope.imgDir;
 			scope.imgDir = dir;
-			// 目录是否存在交给服务端判断: POST /stock/viewer2/dir 会返回
+			// 目录是否存在交给服务端判断: GET /stock/viewer2/dir 会返回
 			// {urls:[], error:"目录不存在: ..."}, 由下面的 if (!urls.length) 统一提示
 			// (浏览器里没有 fs.existsSync)
 			$imgDir.val(dir);
@@ -476,8 +476,6 @@ brick.reg("mainCtrl", async function (scope) {
 				});
 			}
 
-			// 更换目录，filterInput 需要持续保存吗？
-			filterInput = '';
 			// 如果有过滤关键词
 			if (filterInput) {
 				urls = _filterByInput(urls, filterInput);
@@ -499,7 +497,7 @@ brick.reg("mainCtrl", async function (scope) {
 				scope.render("viewByDay", { model: { map: {}, date: "" } });
 			}
 
-			// 当前目录改由服务端记录(POST /stock/viewer2/dir 内写 setting.viewer.imgDir),
+			// 当前目录改由服务端记录(GET /stock/viewer2/dir 内写 setting.viewer.imgDir, 该写副作用刻意保留),
 			// 见 doc/VIEWER_HTTP_PLAN.md §3.1 接口 2; 客户端不再写本地 setting
 		}
 
@@ -509,26 +507,26 @@ brick.reg("mainCtrl", async function (scope) {
 	
 
 
-	// 下拉里选一个图片目录(取代原来的系统目录对话框回调 onSelectImgDirDone)		
-	scope.addDir = function (e) {
-		// 走 brick 的 ic-change: src/core/directives/event.js:32 $doc.on('change','[ic-change]',_call),
-		// :41 fn.apply(this, [e]) => this 就是 select 元素, 所以这里用 $(this).val() 取值
-		let dir = $(this).val();
-		$(this).val("");            // 选完复位到占位项, 便于连续添加
-		if (!dir) return;
-		viewDate = undefined;
-		historyModel.add(dir);      // 登记 => 触发 change => render("history") + saveSetting + loadDirs()
-		scope.init(dir);            // init 内部会 scope.imgDir = dir 并 $imgDir.val(dir)
-	};
+	// 下拉里选一个图片目录(取代原来的系统目录对话框回调 onSelectImgDirDone) ic-click=addDir方式用
+	// scope.addDir = function (e) {
+	// 	// 走 brick 的 ic-change: src/core/directives/event.js:32 $doc.on('change','[ic-change]',_call),
+	// 	// :41 fn.apply(this, [e]) => this 就是 select 元素, 所以这里用 $(this).val() 取值
+	// 	let dir = $(this).val();
+	// 	$(this).val("");            // 选完复位到占位项, 便于连续添加
+	// 	if (!dir) return;
+	// 	_resetForDirChange();       // 换目录 => 重置搜索关键词 + 单日视图
+	// 	historyModel.add(dir);      // 登记 => 触发 change => render("history") + saveSetting + loadDirs()
+	// 	scope.init(dir);            // init 内部会 scope.imgDir = dir 并 $imgDir.val(dir)
+	// };
 
-
+	// 下拉里选一个图片目录添加(取代原来的系统目录对话框回调 onSelectImgDirDone)
 	scope.on('candidates-change', function(e, event) {
 		console.log(e, event);
 		let $select = $(event.target);
 		let dir = $select.val();
 		$select.val("");            // 选完复位到占位项, 便于连续添加
 		if (!dir) return;
-		viewDate = undefined;
+		_resetForDirChange();       // 换目录 => 重置搜索关键词 + 单日视图
 		historyModel.add(dir);
 		scope.init(dir);
 	});
@@ -537,6 +535,7 @@ brick.reg("mainCtrl", async function (scope) {
 	scope.show = function (e, dir) {
 		//let $th = $(this).icSetLoading();
 		dir = $(this).data("dir"); // 目录字符里包含 : , 所以没有使用事件参数
+		_resetForDirChange();       // 换目录 => 重置搜索关键词 + 单日视图
 		scope.init(dir);
 		/*        $.icSetLoading();
                 setTimeout(() => {
