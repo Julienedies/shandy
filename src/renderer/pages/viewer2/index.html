@@ -55,7 +55,7 @@
                         </label>
                         &nbsp;&nbsp;
                         <label class="">按原始时间排序:
-                            <input type="checkbox" class="checkbox" value="" ic-change="toggleOrigin">
+                            <input type="checkbox" checked class="checkbox" value="" ic-change="toggleOrigin">
                         </label>
 
                         <label class="">按是否标记过滤:
@@ -79,6 +79,7 @@
                                 <i class="tag is-medium">日焦</i>
                                 <i class="tag is-medium">日内or日焦</i>
                                 <i class="tag is-medium">列表or日焦</i>
+                                <i class="tag is-medium">列表or日焦or日内</i>
                             </span>
                         </label>
                     </div>
@@ -143,12 +144,14 @@
             </ol>
         </div>
 
-        ${ require('./viewerAttach.html') }
+        <!-- ${ require('./viewerAttach.html') } -->
+        <link rel="import" href="./viewerAttach.html">
 
     </div>
 
 </div>
 
-${ require('./markTag.html') }
+<!-- ${ require('./markTag.html') } -->
+<link rel="import" href="./markTag.html">
 </body>
 </html>

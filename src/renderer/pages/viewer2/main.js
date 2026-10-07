@@ -60,9 +60,11 @@ brick.reg("mainCtrl", async function (scope) {
 
 	let isReverse = true; // 图片顺序反转
 	let isRefresh = false; // 是否刷新
-	let isOrigin = false; // 按图片原始时间排序
+	let isOrigin = true; // 按图片原始时间排序
 	let isFilterByMark = false; // 根据图片是否被标记进行过滤
 	let filterInput = ""; // 过滤关键词
+	// 当前目录的全量数据(未过滤): 过滤态变化时用它本地重算, 免去重发 api.getDir
+	// 注意 scope.urls 始终是"当前显示的那一份"(list-ctrl.js:29 按索引取用), 两者不要混用
 
 	let urlsByDayMap = {}; // 图片按日期分组map
 	let viewDate; // 要查看的日期
@@ -194,7 +196,7 @@ brick.reg("mainCtrl", async function (scope) {
 	// 过滤图片是否已经标记
 	scope.onFilterByMarked = function (e) {
 		isFilterByMark = $(this).prop("checked");
-		scope.init();
+		_applyFilter();
 	};
 
 	// 按照点击的tag过滤图片urls
@@ -206,35 +208,23 @@ brick.reg("mainCtrl", async function (scope) {
 		if (filterInput === tag) {
 			filterInput = "";
 			$input.val(filterInput);
-			scope.init();
 		} else {
 			filterInput = tag;
 			$input.val(filterInput);
-			let urls = _filterByInput(scope.urls, filterInput);
-			scope._init(urls);
 		}
+		_applyFilter();
 	};
 
 	// 根据输入的关键词过滤图片urls
 	scope.onFilterByInput = function (e) {
 		filterInput = $(this).val();
-		if (filterInput) {
-			let urls = _filterByInput(scope.urls, filterInput);
-			scope._init(urls);
-		} else {
-			scope.init();
-		}
+		_applyFilter();
 	};
 
 	// 搜索按钮点击触发
 	scope.search = function (e) {
 		filterInput = $(this).prev().val();
-		if (filterInput) {
-			let urls = _filterByInput(scope.urls, filterInput);
-			scope._init(urls);
-		} else {
-			scope.init();
-		}
+		_applyFilter();
 	};
 	
 	// 重置过滤
@@ -299,6 +289,32 @@ brick.reg("mainCtrl", async function (scope) {
 				}
 			}
 		});
+	}
+
+	/**
+	 * 按"当前过滤态"(是否按标记过滤 + 关键词)用本地全量重算列表并渲染 —— 不发请求。
+	 * 全量 = scope.allUrls(_init 目录分支里 bindViewerData 之后、过滤之前的那份);
+	 * "按原始时间排序 + 已选某日"时只在该日切片内过滤(与 _init 数组分支 :422 的行为一致)。
+	 * 旧实现下这几个入口都调 scope.init() => 用当前目录再发一次 api.getDir, 而过滤纯属本地逻辑
+	 * (见 doc/viewer2_optimize_plan.md §7.3-5/6)。
+	 */
+	function _applyFilter() {
+		let base = scope.allUrls || scope.urls || [];
+		if (isOrigin && viewDate) {
+			base = base.filter((v) => {
+				return v.d === viewDate;
+			});
+		}
+		let urls = base;
+		if (isFilterByMark) {
+			urls = urls.filter((v) => {
+				return v.system.length || v.tags.length;
+			});
+		}
+		if (filterInput) {
+			urls = _filterByInput(urls, filterInput);
+		}
+		scope._init(urls);
 	}
 
 	// 把服务端挂在每条图片项上的裸记录加工成页面要用的形态(取代原来的本地 _V 缓存 map 查找)
@@ -449,6 +465,9 @@ brick.reg("mainCtrl", async function (scope) {
 
 			// 绑定附加viewer数据(来自 DB 记录, 取代 _V 本地缓存)
 			bindViewerData(urls);
+
+			// 记下"当前目录 + 当前排序"的全量(过滤前): 过滤态变化时本地重算用
+			scope.allUrls = urls;
 
 			// 如果按是否标记对图片进行过滤
 			if (isFilterByMark) {
