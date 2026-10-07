@@ -102,7 +102,7 @@
                                                       aria-label="{{ o.desc }}">
                                                     {{ o.text }}
                                                 </span>
-                                                <span class="button is-light item hint--top-right" ic-else ic-val="{{ o.text }}"
+                                                <span ic-class="button is-light item hint--top-right {{o.rank*1>0?'is-dark':''}}" ic-else ic-val="{{ o.text }}"
                                                       ic-has-selected="m.includes(o.text)" aria-label="{{ o.desc }}">
                                                     {{ o.text }} <sup>{{ o.level }}</sup>
                                                 </span>
