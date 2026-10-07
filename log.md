@@ -1147,3 +1147,27 @@ viewer2 主任务·新问题只读定位(2026-10-05): 页面初始化发 2 次 G
 - 当前活跃进度文档 = doc/viewer2_optimize_plan.md
 - 本条目不构成授权
 
+
+已完成(代码落盘, 用户当轮授权; 文件清单 = 1 个): src/renderer/pages/viewer2/main.js
+- 诉求: ① "关大图后图片列表里的标签没有刷新"; ② 用户口径 "清空搜索关键词这句代码，应该和清空日期放到一起，都是在目录改变的时候，重置"
+- 根因【读到】: 关大图回调原 `loadDirData` 返回值被丢弃(旧 :332), 之后 `bindViewerData(scope.urls)` 绑的还是上一批 item 对象 ⇒ 服务端新记录取不回 ⇒ 标签保持旧值;
+  `filterInput = ''` 原写在 `_init` 目录分支 ⇒ 任何 `_init()`(含关大图的无参调用)都会清搜索词; 而 `viewDate` 的重置散在 addDir/candidates-change 两处, `show`(点历史目录)漏了
+- 改法(落盘后行号): ① `:346-348` 用户自改 `scope.on("viewer-close", function () { scope._init(); })`;
+  ② `:319-325` 新增 `function _resetForDirChange()`(清 filterInput + 清 viewDate + `$elm.find("#filterInput").val("")`);
+  ③ `:175` 删掉 `refresh` 里的 `filterInput = ""`; ④ `:479-482` `_init` 目录分支不再清 filterInput, 只重放 `if (filterInput) { urls = _filterByInput(urls, filterInput) }`;
+  ⑤ `:517` / `:529` / `:538` 三处"目录改变"入口(addDir / candidates-change / show)统一调 `_resetForDirChange()`
+- 预期行为: 关大图(目录未变) ⇒ 保留搜索词与单日视图, 把最新标签刷进列表; 换目录 ⇒ 搜索词与单日视图一起重置
+- 验证(已做): `@babel/parser`(sourceType unambiguous + jsx/classProperties/decorators-legacy) 解析 ⇒ **SYNTAX OK**;
+  620 行, CRLF=620 / LF-only=0, 无 BOM(首字节 `/*!`); `git diff --stat` = 1 file, 14 insertions(+), 15 deletions(-)(**未提交**)
+- 未做(未获授权): `pro:renderer` 构建 / 页面手点验收 / git 提交
+- 未动: src/server/**; viewer2 其余文件(index.html / list-ctrl.js / attach-ctrl.js / markTag-ctrl.js / viewer-api.js); .build/**; .user/**; data/**; package.json; git; 规则文件
+  (_test/ 只临时写过语法校验脚本, 同一命令内已删除)
+- 未关闭项: ① 手点验收未做(开大图→改标签→关大图→列表标签是否即时刷新; 切目录→搜索词是否被清); ② `refresh` 里 `:174 isFilterByMark = false` 仍只改内存、不同步复选框 DOM(未动);
+  ③ `main.js:445` / `:500` 两句注释仍写 `POST /stock/viewer2/dir`(实际已是 GET, 见 doc §7.7) —— 是否改待用户定
+- 当前活跃进度文档 = doc/viewer2_optimize_plan.md(本轮: 新增 §7.10; §8 快照加 2 行 + 验证行 + 下一步 ⑤; 修正旧"关大图请求被丢弃"行 = 已修复)
+- 追加(同轮, 用户当轮原话"2的待定项，修复"): 三处"注释与代码不符"(POST 遗留) 改 GET ——
+  src/renderer/pages/viewer2/main.js:445(目录存在性交给服务端) / :500(加注"写副作用刻意保留") + src/server/routes/action/viewer2.js:33(对账提示)
+- 追加(同轮, 用户否决 + 未选): `main.js:174 isFilterByMark = false` 的"删除"改法被用户**拒绝** ⇒ **本轮保持原样, 未动**;
+  若日后要"变量与复选框一致", 需加一行 `$elm.find('input[ic-change="onFilterByMarked"]').prop("checked", false)` —— 待用户发话
+- 顺带发现(未动、未获授权): `isRefresh`(main.js:62) 全仓只被赋值(true :173 / false :177 / :417)、**无人读取** ⇒ 疑似闲置状态位
+- 本条目不构成授权
