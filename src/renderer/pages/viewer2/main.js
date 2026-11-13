@@ -365,12 +365,7 @@ brick.reg("mainCtrl", async function (scope) {
 		scope.render("viewByDay", { model: { map: urlsByDayMap, date: viewDate } });
 	}
 
-	// 点击后显示单日的股票
-	scope.viewForDay = function (e, day) {
-		viewDate = day;
-		scope._init(urlsByDayMap[day]);
-	};
-
+	
 	// 当查看日期选择改变
 	scope.onChangeOfViewDay = function (msg) {
 		console.log(msg);
@@ -508,16 +503,16 @@ brick.reg("mainCtrl", async function (scope) {
 
 
 	// 下拉里选一个图片目录(取代原来的系统目录对话框回调 onSelectImgDirDone) ic-click=addDir方式用
-	// scope.addDir = function (e) {
-	// 	// 走 brick 的 ic-change: src/core/directives/event.js:32 $doc.on('change','[ic-change]',_call),
-	// 	// :41 fn.apply(this, [e]) => this 就是 select 元素, 所以这里用 $(this).val() 取值
-	// 	let dir = $(this).val();
-	// 	$(this).val("");            // 选完复位到占位项, 便于连续添加
-	// 	if (!dir) return;
-	// 	_resetForDirChange();       // 换目录 => 重置搜索关键词 + 单日视图
-	// 	historyModel.add(dir);      // 登记 => 触发 change => render("history") + saveSetting + loadDirs()
-	// 	scope.init(dir);            // init 内部会 scope.imgDir = dir 并 $imgDir.val(dir)
-	// };
+	scope.addDir = function (e) {
+		// 走 brick 的 ic-change: src/core/directives/event.js:32 $doc.on('change','[ic-change]',_call),
+		// :41 fn.apply(this, [e]) => this 就是 select 元素, 所以这里用 $(this).val() 取值
+		let dir = $(this).val();
+		$(this).val("");            // 选完复位到占位项, 便于连续添加
+		if (!dir) return;
+		_resetForDirChange();       // 换目录 => 重置搜索关键词 + 单日视图
+		historyModel.add(dir);      // 登记 => 触发 change => render("history") + saveSetting + loadDirs()
+		scope.init(dir);            // init 内部会 scope.imgDir = dir 并 $imgDir.val(dir)
+	};
 
 	// 下拉里选一个图片目录添加(取代原来的系统目录对话框回调 onSelectImgDirDone)
 	scope.on('candidates-change', function(e, event) {
@@ -595,7 +590,7 @@ brick.reg("mainCtrl", async function (scope) {
 	//////////////////////////////////////////////////////////////////////////////////////////////////////
 	// main 程序入口
 	//////////////////////////////////////////////////////////////////////////////////////////////////////
-
+	
 	let imgDir = viewerVm.imgDir;
 	scope.imgDir = imgDir;
 

@@ -19,6 +19,7 @@ import "froala-editor/js/froala_editor.pkgd.min.js";
 
 import voice from "../../../libs/voice.js"
 
+
 import {
 	GET_TAGS_DONE,
 	DEL_TAG,
@@ -78,6 +79,7 @@ brick.reg("rpListCtrl", function (scope) {
 	}
 
 	scope.listManager = listManager;
+
 
 	// 创建标签key
 	window._GET_RP_KEY = function (rp, tagType) {
@@ -185,7 +187,6 @@ brick.reg("rpListCtrl", function (scope) {
 		let arr = [...lines, ...hotPoint];
 		let uniqueArr = [...new Set(arr)];
 		scope.render("lineLinks", { model: uniqueArr });
-		//scope.render("lineLinks", { model: lines });
 	}
 
 	// 渲染rpList
@@ -253,18 +254,23 @@ brick.reg("rpListCtrl", function (scope) {
 					scope.filterLine();
 				}
 
-				// 每次添加rp，重新render后定位到新添加的rp
+				// 每次添加rp，重新render后定位到新添加的rp, 必须延迟，否则dom元素没有准备好
 				if (_setRpBefore) {
 					setTimeout(() => {
 						goToRp(_setRpBefore);
 						_setRpBefore = null;
-					}, 30);
+					}, 790);
 				}
 			}
 		);
 
-
-		createLineLinks();
+		
+		if(filterByType === '复盘&计划'){
+			createLineLinks();
+		} else {
+			scope.render("lineLinks", { model: [] });
+		}
+		
 
 		// 修改document.title, 主要用于save2Text chrome插件;
 		$title.text(`rp_${filterByType}_${formatDate()}`);
@@ -436,14 +442,15 @@ brick.reg("rpListCtrl", function (scope) {
 				let targetPosition = $target.position().top + $elm.scrollTop();
 				$elm.animate({ scrollTop: targetPosition - 90 }, 300);
 				//$.icMsg(text)
-				voice(text);
+				//voice(text);
 			}
 		}
 	}
 
 	// 当二级标题选项被点击, 滚动页面到对应的rp 项
 	scope.onGroupsChange = function (msg) {
-		let val = msg.value;
+		console.log(msg);
+		let val = msg.value || msg.change;
 		if (val) {
 			_goToRp2(val);
 			//reminder(val);
@@ -575,12 +582,11 @@ brick.reg("rpListCtrl", function (scope) {
 	// 快捷方式到line
 	scope.linkToLine = function (e, msg) {
 		let escapedVal = $.escapeSelector(msg); // 转义特殊字符
-		let arr = escapedVal.split(/[-_:：]+/gim);
-		let selectors = `ul li[data-title*="${escapedVal}"]`;
-		arr.forEach((v, i) => {
-			selectors += `,ul li[data-title*="${v}"]`;
-		});
-		console.log(11111, selectors);
+		let selectors = `ul li[data-title="${escapedVal}"]`;
+		//let arr = escapedVal.split(/[-_:：]+/gim);
+		// arr.forEach((v, i) => {
+		// 	selectors += `,ul li[data-title*="${v}"]`;
+		// });
 		let $target = $(selectors);
 		if ($target.length) {
 			let targetPosition = $target.position().top + $elm.scrollTop();

@@ -6,7 +6,7 @@
             <div class="table_4" ic-form="setLine" ic-init="line=model.line; tags=model.tags;">
                 <!-- tr  -->
                 <div class="tr">
-                    <h6 class="td"></h6>
+                    <h6 class="td">主线热点名称</h6>
                     <div class="td">
                         <div class="field has-addons">
                             <div class="control">
@@ -30,12 +30,31 @@
                     </div>
                 </div>
 
+                <div class="tr">
+                    <h6 class="td">个股序列</h6>
+                    <div class="td">
+                        <div class="control">
+                            <input class="input" type="text" name="stocks" value="{{line['stocks']}}" ic-form-field="stocks">
+                        </div>
+                    </div>
+                </div>
 
                 <div class="tr">
                     <h6 class="td">提醒</h6>
                     <div class="td">
                         <div class="control">
                             <input class="input" type="text" name="caution" value="{{line['caution']}}" ic-form-field="caution">
+                        </div>
+                    </div>
+                </div>
+                
+                
+                <!-- tr 备注 -->
+                <div class="tr">
+                    <h6 class="td">备注</h6>
+                    <div class="td">
+                        <div class="control">
+                            <textarea rows="3" class="textarea" name="comment" ic-form-field="comment">{{ line.comment }}</textarea>
                         </div>
                     </div>
                 </div>
@@ -75,50 +94,6 @@
                     </div>
                 </div>
 
-                <!-- tr 目标行情 -->
-                <div class="tr">
-                    <h6 class="td">客观表现/日内走势</h6>
-                    <div class="td">
-                        <div class="field is-grouped is-grouped-multiline" ic-select="行情驱动因素">
-                            <div class="control" ic-for="i,v in tags['行情驱动因素']">
-                                <div class="tags has-addons">
-                                <span class="tag"
-                                      ic-select-item
-                                      ic-has-selected="line['行情驱动因素']===v.text"
-                                      ic-val="{{v.text}}">{{v.text}}
-                                </span>
-                                    <a class="tag" ic-click="editTag:{{v.id}}">
-                                        <span class="icon"><i class="far fa-edit"></i></span>
-                                    </a>
-                                    <a class="tag is-delete"
-                                       ic-ajax
-                                       ic-submit-data="{{v.text}}"
-                                       ic-submit-method="delete"
-                                       ic-submit-action="/stock/tags/{{v.id}}"
-                                       ic-submit-on-done="onTagDeleteDone">
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="control">
-                                <div class="tags has-addons">
-                                    <a class="tag" ic-click="addTag:行情驱动因素">
-                                        <span class="icon"><i class="fas fa-file-medical"></i></span>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- tr 备注 -->
-                <div class="tr">
-                    <h6 class="td">预判走势及应对</h6>
-                    <div class="td">
-                        <div class="control">
-                            <textarea rows="2" class="textarea" ic-form-field="content">{{ line.content }}</textarea>
-                        </div>
-                    </div>
-                </div>
 
                 <!-- tr -->
                 <div class="tr">

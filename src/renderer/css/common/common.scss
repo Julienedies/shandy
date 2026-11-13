@@ -184,6 +184,7 @@ a.tag, a.tag:hover {
   }
 }
 
+// 中性
 .is-neutral {
   background: #ccc;
   color: #fff;
@@ -211,6 +212,7 @@ a.tag, a.tag:hover {
   color: #fff;
 }
 
+// 占位
 .is-place {
    opacity: 0.99;
    color: #fff;
@@ -236,7 +238,18 @@ a.tag, a.tag:hover {
 // 冰点 
 .is-ice {
   color: #fff;
-  background: #2b7738;
+  background: #0f8668;
+}
+
+.is-ice2 {
+  color: #fff;
+  background-color: #1b7655;
+}
+
+// 诱多
+.is-lure {
+  color: #fff;
+  background-color: #bc711e;
 }
 
 // .tag:not(body).is-info {

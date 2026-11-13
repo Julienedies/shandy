@@ -34,11 +34,17 @@ function parseCla (dayMark) {
     
     if (/高潮/.test(dayMark)){
         cla = 'is-upsurge';
-    } else if(/反转/.test(dayMark)) {
+    }
+    else if(/诱多/.test(dayMark)) {
+        cla = 'is-lure';
+    }
+    else if(/反转/.test(dayMark)) {
         cla = 'is-reverse';
-    } else if(/冰点/.test(dayMark)) {
+    }
+    else if(/冰点/.test(dayMark)) {
         cla = 'is-ice';
-    } else {
+    } 
+    else {
         cla = /[进攻|修复]日/.test(dayMark)?'is-up':'is-down';
     }
     return cla;

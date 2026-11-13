@@ -51,7 +51,7 @@
     <div id="systemList">
         <ul class="gridStyle" ic-tpl="systemList">
             <li ic-for="i,v in model" draggable="true" ic-dragstart="dragstart" ic-drop="drop" ic-dragover="dragover" ic-dragleave="dragleave" data-id="{{ v.id }}" id="{{ 'k'+v.id }}">
-                <div class="box" ic-init="len=(v && v['示例图片'].length)||0;">
+                <div class="box" ic-init="len=(v && v['示例图片'] && v['示例图片'].length)||0;">
                     <div class="columns" style="align-items: start;">
                         <!-- left column is-10 -->
                         <div style="flex-grow:1; min-width: 0;">

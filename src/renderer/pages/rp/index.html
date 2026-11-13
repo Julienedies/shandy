@@ -2,7 +2,7 @@
 <html lang="zh">
 <head>
     <meta charset="UTF-8">
-    <title>rp</title>
+    <title>rp--</title>
     <link rel="stylesheet" href="../../css/vendor/bulma/bulma.css">
     <link rel="stylesheet" href="../../css/vendor/effeckt/animations.css">
     <link rel="stylesheet" href="../../css/vendor/hint.css"/>
@@ -94,11 +94,11 @@
                                         <!-- 标签列表 -->
                                         <div class="control" ic-for="j,o in tagArr">
                                             <div class="buttons has-addons" ic-init="m=rpForm[_GET_RP_KEY(rp, tagType)] ||[];">
-                                                <span class="button is-light item hint--top-right" ic-if-start="o.type==='交易错误'" ic-val="{{ o.text }}"
+                                                <span class="button is-light item hint--top-right {{o.rank*1>0?'is-dark':''}}" ic-if-start="o.type==='交易错误'" ic-val="{{ o.text }}"
                                                       ic-has-selected="m.includes(o.text)" aria-label="{{ o.desc }}">
                                                     {{ o.text }} <sup>{{ o.level }}</sup>
                                                 </span>
-                                                <span class="button item hint--top-right" ic-else-if="o.type==='交易要素'" ic-val="{{ o.text }}"
+                                                <span class="button item hint--top-right {{o.rank*1>0?'is-dark':''}}" ic-else-if="o.type==='交易要素'" ic-val="{{ o.text }}"
                                                       aria-label="{{ o.desc }}">
                                                     {{ o.text }}
                                                 </span>
@@ -140,6 +140,7 @@
                                 </div>
 
                                 <h6 class="warning" ic-if="rp.warning"> {{ rp.warning }} </h6>
+                                <br/>
                                 <h6 class="comment" ic-if="rp.comment"> {{ rp.comment }} </h6>
 
                                 <div class="pre text" ic-click="togglePre">{{ rp.content }}</div>
@@ -236,7 +237,7 @@
             </div>
 
             <div id="lineLinks" ic-tpl="lineLinks">
-                <div class="buttons is-centered">
+                <div class="buttons is-centered" style="padding-top:8px;" ic-if="model.length">
                     <span class="button is-replay is-small" ic-for="i,v in model" ic-click="linkToLine:{{ v }}">{{ v }}</span>
                 </div>
             </div>

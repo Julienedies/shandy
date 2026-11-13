@@ -14,6 +14,8 @@ import '@julienedies/brick/dist/brick.css'
 import '../../../js/utils.js'
 import '../../../js/common-stock.js'
 
+import { createPanX } from './pan-x';
+
 window.brick = brick;
 
 brick.reg('replaysCtrl', function (scope) {
@@ -24,6 +26,8 @@ brick.reg('replaysCtrl', function (scope) {
     let cla2 = 'expand';
 
     let date = brick.utils.getQuery('date');
+    
+    const pan = createPanX(document.querySelector('#list'), { inertia: 0.92 });
 
     // 展开列表详细内容或收缩
     scope.toggle = function (e) {
