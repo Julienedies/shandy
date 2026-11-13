@@ -1,3 +1,37 @@
+已完成: 新增协作规范 §9「少动手，多沟通」(用户 2026-11-12 要求)，已写入 .clinerules 与 AGENTS.md 两份(内容一致)
+受影响文件: .clinerules(+11 行), AGENTS.md(+11 行)
+- 用户原话: "加上你的一条行为规范：少操作和写代码，你的低效操作太多了。多通过聊天和沟通去确定问题和方案。"
+- 条文要点: ①改前先对话确认目标/方案/边界; ②工具调用必须对"当前这一步"必需才发, 不做探索性搜索/未要求的验证命令;
+  ③能问清的不去翻代码猜; ④旁支问题只记一句、不追查不顺手改; ⑤自检标准 = 操作结果不改变本轮结论就不该做
+- 未动: src/** 一律未改; replay2「市场技术统计」四文件 diff 仍处"已出 diff、未落盘"状态
+- 未关闭项: ①市场技术统计可视化待用户放行落盘; ②pan-x 仍未接入 main.js(main.js:90 render 之后需 refresh())
+验证: 回读两份文件末尾，确认 §9 已存在且文字一致
+当前活跃进度文档 = doc/replay2_market_stats_plan.md
+本条目不构成授权
+
+
+已完成: replay2 页面新增零依赖横向拖动组件 pan-x.js(只新增文件; 页面未接入, 组件未实测)
+受影响文件: src/renderer/pages/stock/replay2/pan-x.js(新, 358 行), doc/replay2_panx_plan.md(新)
+- 诉求(用户原话): "页面添加横向拖动功能…类似百度地图那样的拖拽功能, 但只是横向拖拽"; 不要横向滚动条;
+  功能独立, 可单独开启和禁用; "你完成功能组件, 告诉我接口, 我自己决定调用"
+- 页面纠正: 用户先说 stock/replay.html 再说 relay2/index.html, 两处均不存在; 实际为 src/renderer/pages/stock/replay2/
+- 选型: 不装 npm 包(用户选定). 查 registry 对比 @use-gesture/vanilla 10.3.1(39KB) / @better-scroll/core 2.5.1(397KB) /
+  interactjs 1.10.28(1.4MB) / @panzoom/panzoom 4.6.2(162KB, 锁不住单轴) / dragscroll 0.0.8(2016 年, 无 API)
+  => 无一同时满足"只横向+无滚动条+可独立开关"; 且 package.json:71-72 提示 webpack externals 由 Object.keys(dependencies)
+  生成, 加依赖有"装上了但运行时 require 不到"的坑
+- 实现要点: Pointer Events + transform:translate3d(不产生滚动条) + 父级 overflow-x:clip 裁溢出;
+  axisLock 只横向; 超过 threshold(5px) 才算拖动, 拖动后吞掉随后一次 click(不影响 filterByKey /
+  editReplayForDate / viewReplayForDate / toggleMsgBox / dblclick toggleTable);
+  enable()/disable() 只挂卸自身监听并还原 cursor/will-change/user-select/父级 overflow
+- 接口: createPanX(el, opts) -> { enable, disable, toggle, isEnabled, isPanning, refresh, reset,
+  getOffset, setOffset, getBounds, destroy }; 每次 scope.render() 之后必须 refresh()
+- 未做/未关闭: ① 未接入 main.js(main.js:90 render 之后需调 panX.refresh()); ② 未跑构建, 未在 Electron/浏览器实测;
+  ③ 未读 src/renderer/pages/rp/replay.scss => "内容是否真的横向溢出"未核实(若不溢出则 minX=0, 拖动静默无效);
+  ④ 触屏 touch-action 未设; ⑤ index.html / style.scss 未改(组件全内联样式)
+验证: 无实测(仅编写 + 回读核对); log 本条与任务文档均不构成授权
+当前活跃进度文档 = doc/replay2_panx_plan.md(viewer2_optimize_plan.md 仍标"进行中"但与本任务无关)
+
+
 已完成: viewerMap 的构建数据源由 viewer.json 改为读 shandy.db, 并停用 bindTradeInfo
 受影响文件: server/helper/{viewerDb.js, viewerMap.js}, server/routes/action/{viewer.js, viewer2.js}, doc/viewer_db_switch.md(新)
 - 起因: .user/viewer.json 自 2026-10-02 全量导入 DB 后已不再更新, viewerMap 若继续读它, viewer2 页面新打的标签进不了 map
