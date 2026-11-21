@@ -22,36 +22,45 @@
       
 			.thbox{
 				display: flex; 
-				width:100%;
+				flex-wrap: nowrap;
 				align-items: center;
+				//width:100%;
+				
+				.nodeWrap {
+					flex: 0 0 auto;
+					display: flex;
+					padding: 0 0 0 10px;
+				}
 				
 				.cycle, .dayMark, .node{
 					display: inline-block;
-					padding-right: 0em;
 					width: 5em;
+					line-height: 39px;
 					white-space: nowrap;
 				}
 				.cycle{
-					width: 8em;
+					width: 9em;
 				}
 				.dayMark{
-					font-size: 0.85em;
+					font-size: 0.9em;
+					width: 7em;
 				}
 				.node{
-					width: 12em;
+					width: 14em;
 				}
 				
 				.point{
-					flex:1; 
-					padding: 0 0 0 1px; 
+					flex: 0 0 auto;; 
+					display: flex;
+					padding: 0 0 0 0; 
 					background: #fff;
 					
 					i.tab {
 						display: inline-block;
 						width: 6em;
-						margin: 0 -3px 0 0;
+						margin: 0 0px 0 0;
 						padding: 0.5rem 0.1rem 0.5rem 0.4rem;
-						border: solid 0px #dbdbdb;
+						border-left: solid 1px #f0efef;
 						white-space: nowrap;
 						font-size: 0.8rem;
 						font-style: normal;
@@ -62,17 +71,29 @@
 
 		th,
 		td {
-			padding: 0 0 0 0.4em;
+			padding: 0 0 0 0;
       		vertical-align: middle;
 			font-weight: 500;
 
 			&:nth-child(1) {
-				width: 1.6em; // 星期几
+				.cell-wrap{
+					width: 1.6em; // 星期几
+					min-width: max-content;
+					white-space: nowrap;
+					padding: 0 0 0 0.4em; /* padding放这里！不会被挤掉 */
+				}
 			}
 
 			&:nth-child(2) {
-				width: 5em; // 日期
+				.cell-wrap{
+					width: 5em; // 日期
+					min-width: max-content;
+					white-space: nowrap;
+					padding: 0 0 0 0.4em; /* padding放这里！不会被挤掉 */
+				}
 			}
+			
+
 		}
 
 		tr th:nth-child(2),

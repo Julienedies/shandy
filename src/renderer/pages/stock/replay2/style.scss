@@ -2,45 +2,252 @@
  * Created by j on 2024/8/27.
  */
 
-@use "../../rp/replay.scss" as *;
-
+//@use "../../rp/replay.scss" as *;
 
 #replay {
-  header {
-    position: fixed;
-    width: 100%;
-  }
+	header {
+		position: fixed;
+		width: 100%;
+		z-index: 100;
+	}
 
-  #list {
-    padding-top: 2.2em;
+	#list {
+		padding-top: 2.2em;
 
-    /*    div:first-child {
-          .table tr {
-            display: table-row;
-          }
-        }*/
-  }
+		&.shrink {
+			.table_wrap {
+				&.expand {
+					.tr {
+						display: flex !important;
+					}
+				}
 
-  &.shrink {
-    .tableBox {
-      &.expand {
-        tr {
-          display: table-row;
-        }
-      }
+				.tr {
+					display: none !important;
 
-      tr {
-        display: none;
+					&:first-child {
+						display: flex !important;
+					}
+				}
+			}
+		}
 
-        &:first-child {
-          display: table-row;
+		.replay_table {
+			margin-bottom: 20px;
+			color: #0270ee;
+			//background: #ea5454;
+			font-weight: 500;
+			font-size: 14px;
+			line-height: 1.8;
 
-          th {
-          }
-        }
-      }
-    }
-  }
+			.tr {
+				display: flex;
+				flex-wrap: nowrap;
+				align-items: stretch;
+				white-space: nowrap;
+				border-bottom: solid 1px #ececec;
+
+				&:first-child {
+					border-top: solid 1px #ececec;
+				}
+
+				.th {
+					color: #fff;
+					user-select: none;
+					line-height: 39px;
+
+					a {
+						color: inherit;
+					}
+
+					.thbox {
+						display: flex;
+						flex-wrap: nowrap;
+						align-items: center;
+
+						.nodeWrap {
+							flex: 0 0 auto;
+							display: flex;
+							padding: 0 0 0 10px;
+						}
+
+						.cycle,
+						.dayMark,
+						.node {
+							display: inline-block;
+							width: 5em;
+
+							white-space: nowrap;
+						}
+						.cycle {
+							width: 9em;
+						}
+						.dayMark {
+							font-size: 0.85em;
+							width: 7em;
+						}
+						.node {
+							width: 16em;
+						}
+
+						.point {
+							flex: 1 1 auto;
+							display: flex;
+							padding: 0 0 0 0;
+							background: #ebeaea;
+
+							i.tab {
+								display: inline-block;
+								width: 6em;
+								margin: 0 0px 0 0;
+								padding: 0rem 0.1rem 0rem 0.4rem;
+								border-left: solid 1px #f0efef;
+								font-size: 0.8rem;
+								font-style: normal;
+							}
+						}
+					}
+				}
+
+				.th,
+				.td {
+					padding: 0 0.4em 0 0.4em;
+					vertical-align: middle;
+					font-weight: 500;
+					border-right: solid 1px #ececec;
+					flex: 0 0 auto;
+
+					&:nth-child(1) {
+						width: 1.6em; // 星期几
+					}
+
+					&:nth-child(2) {
+						width: 5em; // 日期
+						display: flex;
+						align-items: center;
+					}
+
+					&:nth-child(3) {
+						padding: 0;
+						flex: 1 0 auto;
+					}
+				}
+
+				.th:nth-child(2),
+				.td:nth-child(2) {
+					//min-width: max-content;
+				}
+			}
+
+			.pre {
+				padding: 0.1rem 0.75rem;
+			}
+
+			.subtitle {
+				color: inherit;
+				font-size: 1em;
+			}
+
+			.tag {
+				font-size: 1rem;
+
+				&.ldt {
+					min-width: 8em;
+					justify-content: flex-start;
+				}
+			}
+		}
+	}
+
+	.rp_item {
+		padding: 0.4rem;
+
+		._tr {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: flex-start;
+		}
+	}
+
+	// 市场技术统计：3 个分面（默认隐藏，页头「市场统计」按钮切换 .show-mstat）
+	// 结构就是：一个带底色的块（宽度由模板写成 em）+ 紧跟一个数字
+	.mstat {
+		display: none;
+		flex: 0 0 auto;
+		align-items: center;
+		gap: 0.5em;
+		background: #ececec;
+		margin: 0 0 0 1px;
+
+		.mstat-item {
+			display: flex;
+			align-items: center;
+			gap: 4px; // 数字紧跟色块
+			flex: 0 0 auto;
+			width: 12em; // 固定格宽：三个分面起点对齐
+			height: 39px;
+		}
+
+		.fill {
+			display: flex; // 数字在条内
+			align-items: center;
+			flex: 0 0 auto;
+			height: 20px; // 宽度由模板给出，如 width:5.12em
+			min-width: max-content; // 条至少要装得下白字，否则数字会被顶到条外（白底上看不见）
+			padding: 0 2px;
+			box-sizing: border-box;
+			background: currentColor; // 取 .mstat-item 的颜色（红/绿/橙），绝不能在 .fill 上改 color
+			font-style: normal; // <i> 默认斜体，这里不要（子元素继承）
+
+			&.is-miss {
+				background: transparent; // 缺值：不画条
+			}
+
+			&.is-miss .num {
+				color: rgba(0, 0, 0, 0.35); // 没有底色了，白字看不见 ⇒ 用灰
+			}
+		}
+
+		.seg {
+			display: flex; // 连板数放进紫段内
+			align-items: center;
+			font-style: normal; // 自己也是 <i>，会被全局 i{italic} 直接命中，必须单独覆盖
+			justify-content: flex-start; // 连板数字左对齐
+			margin-left: auto; // 紫段推到条的最右端
+			padding: 0 2px;
+			box-sizing: border-box;
+			height: 100%;
+			background: #a55eea; // 连板段：紫
+		}
+
+		.num {
+			// 文本左对齐：flex 默认 flex-start，不加 auto 外边距
+			color: #fff; // 条内数字：白字（写在 .num 上；写在 .fill 会污染 currentColor ⇒ 条变白消失）
+			font-size: 1.15em;
+			font-weight: 500;
+			line-height: 1;
+			white-space: nowrap;
+
+			&.is-miss {
+				color: rgba(0, 0, 0, 0.35); // 缺值：灰（.mstat 是白底）
+			}
+		}
+
+		.mstat-item.maxboard {
+			color: #e80c94; // 最高板：橙
+			width: 6em !important;
+		}
+
+		.mstat-item.limitup {
+			color: #df2a2a; // 涨停数：红
+		}
+
+		.mstat-item.broken {
+			color: #0abf9b; // 炸板数：绿
+		}
+	}
+
+	&.show-mstat .mstat {
+		display: flex;
+	}
 }
-
-

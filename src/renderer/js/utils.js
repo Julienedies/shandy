@@ -29,6 +29,8 @@ function parseImgPath (path) {
     return _isUrlPath(path) ? path : `${ FILE_PATH }=${ path }`;
 }
 
+
+// 对不同的标记日赋予不同的背景颜色 class
 function parseCla (dayMark) {
     let cla = '';
     
@@ -44,6 +46,9 @@ function parseCla (dayMark) {
     else if(/冰点/.test(dayMark)) {
         cla = 'is-ice';
     } 
+    else if(/切换/.test(dayMark)) {
+        cla = 'is-toggle';
+    }
     else {
         cla = /[进攻|修复]日/.test(dayMark)?'is-up':'is-down';
     }

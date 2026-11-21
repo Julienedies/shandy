@@ -157,6 +157,8 @@ export function createPanX (el, options) {
         if (!enabled) return;
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         if (isExcluded(e.target)) return;
+        measure();                          // 内容宽度随时会变（渲染 / 开关市场统计），按下时重测一次最省事
+        setX(x);                            // 宽度变了就把旧位移夹回新范围
         if (minX >= 0) return;              // 没有可拖动余量，直接放行
 
         stopInertia();

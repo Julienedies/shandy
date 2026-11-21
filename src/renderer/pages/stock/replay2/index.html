@@ -2,14 +2,14 @@
 <html lang="zh">
 <head>
     <meta charset="UTF-8">
-    <title>replays----</title>
+    <title>759replays-</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
     <link rel="stylesheet" href="../../../css/vendor/fontawesome/css/all.css"/>
     <link rel="stylesheet" href="../../../css/vendor/bulma/bulma.css"/>
     <script src="/set_node_modules_path.js"></script>
 </head>
 <body>
-<div id="replay" class="column shrink" ic-ctrl="replaysCtrl" style="padding: 0.25rem 0 0 0;">
+<div id="replay" class="column" ic-ctrl="replaysCtrl" style="padding: 0.25rem 0 0 0;">
 
     <header>
         <div class="field is-grouped is-grouped-centered is-grouped-multiline">
@@ -17,6 +17,7 @@
                 <div class="buttons is-centered">
                     <button class="button is-primary is-small" ic-click="toggleLeft">左收缩或展开</button>
                     <button class="button is-primary is-small" ic-click="toggle">展开或收缩</button>
+                    <button class="button is-primary is-small" ic-click="toggleMstat">市场统计</button>
                 </div>
             </div>
         </div>
@@ -26,9 +27,9 @@
     <!-- ${ require('../../rp/replay-tpl.html') } -->
     <link rel="import" href="./replay-tpl.html">
 
-    <div id="list" class="no-select" ic-tpl="replays">
+    <div id="list" class="shrink no-select" ic-tpl="replays">
 
-        <div ic-for="i, replay in model" ic-class="tableBox {{ i==0?'X-expand':'' }}"  ic-dblclick="toggleTable">
+        <div ic-for="i, replay in model" ic-class="table_wrap {{ i==0?'X-expand':'' }}"  x-ic-click="toggleTable">
             {{ brick.getTpl('replay')({ model: replay }) }}
         </div>
 

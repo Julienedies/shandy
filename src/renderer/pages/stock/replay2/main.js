@@ -15,6 +15,7 @@ import '../../../js/utils.js'
 import '../../../js/common-stock.js'
 
 import { createPanX } from './pan-x';
+import { attachMarketStats } from './market-stats.js';
 
 window.brick = brick;
 
@@ -27,16 +28,16 @@ brick.reg('replaysCtrl', function (scope) {
 
     let date = brick.utils.getQuery('date');
     
-    const pan = createPanX(document.querySelector('#list'), { inertia: 0.92 });
+    const panX = createPanX(document.querySelector('#list'), { inertia: 0.92 });
 
     // 展开列表详细内容或收缩
     scope.toggle = function (e) {
-        $elm.toggleClass(cla);
+        $elm.find('#list').toggleClass(cla);
     };
     
     //
     scope.toggleLeft = function (e) {
-        $elm.find('.cycle, .dayMark, .node').toggle();
+        $elm.find('.nodeWrap').toggle();
     };
 
     scope.toggleTable = function (e) {
@@ -65,6 +66,11 @@ brick.reg('replaysCtrl', function (scope) {
         $elm.find('tr:not(:first-child)').not(`tr[tabindex=${ key }]`).toggle();
     };
 
+    // 市场技术统计：显示 / 隐藏（纯 CSS 切换，不重新渲染；刷新后回到隐藏）
+    scope.toggleMstat = function (e) {
+        $elm.toggleClass('show-mstat');
+    };
+
     //
     $.get(`/stock/replay?date=${ date || '' }`).done((data) => {
         console.log(data);
@@ -81,17 +87,22 @@ brick.reg('replaysCtrl', function (scope) {
         
         const TRACK_START = '2026-02-02'; // 如需固定起点，改成 '2026-02-02'
         attachDirectionTable(arr, TRACK_START);
+
+        // 市场技术统计 → 表头行的 3 个分面迷你条（固定基数，缺值按 0）
+        attachMarketStats(arr);
         
         // deepSeek code end 
-         
 
+        // 如果是单日数据，则完全显示
         if( arr.length === 1) {
-            $elm.removeClass(cla);
+            $elm.find('#list').removeClass(cla);
         }
 
         console.log(JSON.stringify(arr[0]));
 
-        scope.render('replays', arr);
+        scope.render('replays', arr, ()=> {
+            panX.refresh();
+        });
     });
 
 

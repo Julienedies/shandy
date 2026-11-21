@@ -72,6 +72,14 @@ app.post('/cls_news/', (req, res) => {
     res.send({msg: `cls_news: ok`});
 });
 
+// 接收tdxq python 脚本发送的 盘面变化信息， 转发给其它IO客户端
+app.post('/tdxq/', (req, res) => {
+    let data = req.body;                    // 结构化，bodyParser.json 已启用（:34-35）
+    console.log('/tdxq', data);
+    io.emit('tdxq_alert', data);            // 推给 news 页
+    res.send({ok: 1});
+});
+
 app.use('/web/', express.static(webStaticDir));
 app.use('/upload/', express.static(config.UPLOAD_DIR));
 app.use(express.static(staticDir));

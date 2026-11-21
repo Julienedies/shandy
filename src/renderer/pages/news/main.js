@@ -110,6 +110,12 @@ socket.on('cls_news', (msg) => {
     }, 9 * 1000);
 });
 
+// 接收服务器端传来的盘面变化信息 ( 通达信TQ策略 使用python脚本监控盘面 )
+socket.on('tdxq_alert', (data) => {
+    // 结构化渲染：#warn 里放大均值，小字放板块/时间；voice(data.text)
+    console.log(data);
+    voice(data.text);
+});
 
 //////////////////////////////////////////////////////////////
 // 买入，卖出等 交易警告文字提示版
