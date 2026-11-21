@@ -1,3 +1,61 @@
+已完成: 市场统计数字移入色块内并右对齐(用户要求"把数字放到颜色元素里，右对齐"；宽高由用户自行调整，我未动)
+受影响文件: src/renderer/pages/stock/replay2/{replay-tpl.html, style.scss}, doc/replay2_market_stats_plan.md(变更记录 第六轮)
+- 模板: <b class="num"> 移进 <i class="fill"> 内(replay-tpl.html:19-24)；.fill 增加 is-miss 类
+- 样式: .fill → display:flex / align-items:center / padding:0 2px / box-sizing:border-box / color:#fff / &.is-miss 透明底；
+  .num 增加 margin-left:auto(右对齐)；.seg 仍是普通 flex 项，排在数字左侧
+- 副作用(可接受): .fill 未设 min-width ⇒ flex 默认 min-width:auto，短条会自动撑到数字宽度(数字不会溢出条外，但极小的值条会略变长)
+- 未做: 未构建 / 未实测(规则 §10 交给用户)
+- 下一轮(未获授权): 等用户反馈数字在条内的位置/白字可读性/短条撑开是否可接受
+当前活跃进度文档 = doc/replay2_market_stats_plan.md
+本条目不构成授权
+
+
+
+已完成: replay2 拖动修复(方案 A, 用户选定"尽量先按简洁的方法实现")：pan-x.js onPointerDown 内补 measure() + setX(x) 两行(160-161)，按下时重测可拖范围并把旧位移夹回 ⇒ 宽度变化(开关市场统计 / render)后不再需要任何 refresh() 调用
+受影响文件: src/renderer/pages/stock/replay2/pan-x.js(+2 行), doc/replay2_market_stats_plan.md(变更记录 第四/五轮)
+- 根因(读代码确认): pan-x.js:58-69 measure() 把 minX 缓存，只在 enable()(:276) / window resize(:244) 重算；初始无溢出则 minX=0 ⇒ onPointerDown 的 `if (minX >= 0) return` 直接放行 ⇒ 完全拖不动
+- 决策: 否掉方案 B(改原生 scrollLeft + overflow-x:auto + 40 行重写)，因与 #replay header{position:fixed} 及纵向滚动冲突；用户认可 pan-x 实现"过于复杂"(inertia / click 吞并 / 父级 overflow clip / transform 建 containing block)
+- 同轮前置(第四轮): 市场统计砍成最简结构 —— JS 直接算 em 宽度(market-stats.js:37 FULL_EM=8)，模板 <i class=fill> + 紧跟数字(replay-tpl.html:15-22)，CSS 只剩 .fill/.seg/.num(style.scss:37-68)；去掉百分比/自定义属性/绝对定位(此前父级宽度拿不到 ⇒ 条 0×0)
+- 未做: 未构建 / 未实测(规则 §10 交给用户)；内容变短时若不拖动，位移会停在空白处(需 render 后 refresh()，用户未要求)
+- 下一轮(未获授权): 等用户反馈三条柱是否显示、数字是否贴条尾、开关后拖动是否正常
+当前活跃进度文档 = doc/replay2_market_stats_plan.md
+本条目不构成授权
+
+
+
+已完成: replay2 市场技术统计尺寸放大(B 档, 用户选定)，只改 style.scss: --mstat-w 4em→6em(56→84px), --mstat-h 7px→10px,
+  .nums 0.8em→1em(11.2→14px), 分面 gap 0.6em→0.9em, 条与数字 gap 0.25em→0.35em
+未做: 未构建 / 未实测(规则 §10 交给用户); 仍待授权两项: ①header 加 z-index:10(pan-x 的 transform/will-change 让 #list 盖住顶部按钮)
+  ②scope.render 后补 pan.refresh()(创建时列表为空 ⇒ minX=0 ⇒ 拖不动)
+当前活跃进度文档 = doc/replay2_market_stats_plan.md
+本条目不构成授权
+
+
+已完成: 新增协作规范 §10「UI 相关测试交给用户」(用户 2026-11-13 要求)，已写入 .clinerules 与 AGENTS.md 两份(内容一致，均只追加不改旧条文)
+受影响文件: .clinerules(追加 §10), AGENTS.md(追加 §10)
+- 用户原话: "加上一条关于你的行为规范，这种和UI相关的测试，尽量让我测试，因为我本来就是和你一起开发的。你的测试效率太低"
+- 条文要点: ①UI / 视觉 / 交互类验证(渲染、颜色间距对齐、拖拽点击、Electron/浏览器实际效果)一律由用户测试，AI 不跑构建、不自证;
+  ②AI 交付即停，只交代"改了什么 / 怎么验证 / 风险点"; ③例外: 不涉及界面的纯逻辑验证(node 脚本 / 纯函数 / 数据解析)仍可自行运行
+- 未动: src/** 未改
+- 未关闭项: replay2 市场技术统计可视化仍待用户实测(见 doc/replay2_market_stats_plan.md §5)
+当前活跃进度文档 = doc/replay2_market_stats_plan.md
+本条目不构成授权
+
+
+已完成: replay2「市场技术统计」可视化落盘(用户 2026-11-13 回"好"授权; 同轮明确"代码完成, 我测试, 你不要测试" => 我未跑构建/未做任何实测)
+受影响文件: src/renderer/pages/stock/replay2/{market-stats.js(新), main.js, index.html, replay-tpl.html, style.scss}, doc/replay2_market_stats_plan.md(§3 状态行 / §4 / §4.1 / §5 / §6 / §7)
+- 定稿: 插 .thbox 最左 + 默认隐藏 + 页头第三按钮「市场统计」(.show-mstat 纯 CSS 切换, 不记忆);
+  3 分面横排 最高板(橙)/涨停(红, 内含连板紫段)/炸板(绿); 条高 7px, 无底槽无分格;
+  满量程宽度 = CSS 变量 --mstat-w:4em(style.scss:27, 嫌起伏偏钝只改这一处); 固定基数 20/100/60 超出截顶; 缺值 = 0 灰色
+- 证据: main.js:18 import, :69-72 toggleMstat, :91-92 attachMarketStats(arr), index.html:20 按钮,
+  replay-tpl.html:10-22 .mstat, style.scss:24-102 样式
+- 未动: src/renderer/pages/rp/replay.scss; 未新增依赖
+- 未关闭项: ①构建/实测由用户执行(模板 ic-for+三元 ic-class / 紫段位置 / 缺值灰 0 / 刷新回隐藏 全未验证);
+  ②打开统计后 .thbox 变宽可能横向溢出, 未与 pan-x 联调; ③pan-x 仍未接入(main.js:17 已有 import 但无调用点、无 refresh)
+当前活跃进度文档 = doc/replay2_market_stats_plan.md
+本条目不构成授权
+
+
 已完成: 新增协作规范 §9「少动手，多沟通」(用户 2026-11-12 要求)，已写入 .clinerules 与 AGENTS.md 两份(内容一致)
 受影响文件: .clinerules(+11 行), AGENTS.md(+11 行)
 - 用户原话: "加上你的一条行为规范：少操作和写代码，你的低效操作太多了。多通过聊天和沟通去确定问题和方案。"
@@ -1205,3 +1263,37 @@ viewer2 主任务·新问题只读定位(2026-10-05): 页面初始化发 2 次 G
   若日后要"变量与复选框一致", 需加一行 `$elm.find('input[ic-change="onFilterByMarked"]').prop("checked", false)` —— 待用户发话
 - 顺带发现(未动、未获授权): `isRefresh`(main.js:62) 全仓只被赋值(true :173 / false :177 / :417)、**无人读取** ⇒ 疑似闲置状态位
 - 本条目不构成授权
+
+## (2026-11-19) 规则文件新增 §11「尽可能少主动写代码」
+
+- 用户诉求（原话）："添加一个关于你的原则。你应该尽可能少的主动写代码。你主要是陪我对话，把目标、缺陷、功能需求、实现思路讨论清楚。时机成熟，我会主动让你写代码"
+- 已完成(落盘，用户当轮明确授权；文件清单 = 3 个): `.clinerules` / `AGENTS.md` / `log.md`(本条)
+  · `.clinerules:118-131` 与 `AGENTS.md:141-154` 各在 §10 之后新增 **§11. 尽可能少主动写代码（用户 2026-11-19 要求）**，两处正文逐字一致，5 条要点：
+    ① 主要职责 = 陪对话，把目标 / 缺陷 / 功能需求 / 实现思路讨论清楚；② 对话阶段不主动写实现文件（含"顺手写个初稿"）；
+    ③ 写代码唯一触发 = 用户明确说"可以写 / 动手 / 实现 / 落地"，且仅限当次点名范围；④ 讨论阶段允许产出 = 方案 / 思路 / 伪代码 / 定位 / 风险；
+    ⑤ 与 §2（计划 ≠ 许可）、§9（少动手，多沟通）同源
+- 进行中: 无
+- 未做(未获授权): ① 未建任务文档（用户本轮选择"只记 log"）；② 两文件既有 §7 同步差异（"会话工作流约定"只在 `AGENTS.md`、`.clinerules` 无）本轮**未处理**；③ 未跑任何验证命令（纯文本规则文件，无运行验证必要）
+- 下一步(未获授权): 若需把 §7 同步进 `.clinerules`，或为本变更补建 `doc/**` 任务文档，等用户发话
+- 未动: src/**; .build/**; .user/**; data/**; package.json; git; doc/**
+- 当前活跃进度文档 = 无（本轮为规则文件一次性变更，未新开任务文档）
+- 本条目不构成授权
+
+
+## (2026-11-19) cmd 控制台中文乱码（诊断 + 解决，用户自己改的文件）
+
+- 用户诉求（原话）: "console.log cmd 输出 中文乱码"、"开发时我要看，必须cmd"；根目录 `dev-shandy.cmd` 已通过快捷方式加入开机启动项，"起始位置一直是对的，每天都正常启动"
+- 已完成（诊断，读文件确认）:
+  · 乱码样本 `鏉垮潡鎸囨暟鐩戞帶` = 「板块指数监控」的 UTF-8 字节被 GBK(936) 解码 ⇒ **数据本身是正确的 UTF-8，只是 cmd 窗口代码页为 936**；
+    字节对照: 板 = `E6 9D BF`、块 = `E5 9D 97` → GBK 按双字节切出 鏉 / 垮 / 潡
+  · `璺?.37` 里的 `?` = GBK 无映射字节被替换 ⇒ 该段不可逆；禁止把乱码回写代码或当数据使用
+  · 已读 `dev-shandy.cmd`（用户加行后的现状，共 2 行）: `chcp 65001` + `npm run dev` ⇒ **chcp 在启动命令之前，顺序正确**
+- 用户决定: 只改 cmd 文件（不动 `package.json` / 注册表 / 系统区域设置）；快捷方式起始位置一直正确 ⇒ 不需要 `cd /d "%~dp0"`
+- 进行中: 无
+- 未做（未获授权）: ① 我方未落盘任何改动（`chcp 65001` 由用户自己加）；② 未加 `@echo off` / `>nul`（仅减噪，用户未要求）
+- 未关闭项: 用户实测未做（规则 §10 交给用户）；若 65001 下中文显示为方块需改 cmd 字体（Consolas / 新宋体）；首次生效需重跑一次该快捷方式（旧窗口代码页不随之改变）
+- 风险/取舍（主动暴露）: 切到 65001 后 `npm` 自身的中文提示可能反过来乱码，而 Node/业务日志的 UTF-8 中文正常 —— 符合用户"必须 cmd 看日志"的诉求
+- 未动: src/**; package.json; .build/**; .user/**; data/**; git; `dev-shandy.cmd`（用户自行修改，我方未动）
+- 当前活跃进度文档 = 无（单点排查，未建任务文档）
+- 本条目不构成授权
+
