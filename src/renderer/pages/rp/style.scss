@@ -1,355 +1,389 @@
 /*!
  * Created by j on 2021/12/4.
  */
- 
+
 @use "./replay.scss" as *;
 
 html {
-  overflow: hidden;
+	overflow: hidden;
 }
 
-html, body {
-  font-size: 18px;
+html,
+body {
+	font-size: 18px;
 }
 
 .textarea {
-  font-size: 0.9rem;
+	font-size: 0.9rem;
 }
 
 #mainHeader {
-  z-index: 1000;
-  position: fixed;
-  top: 0;
-  width: 100%;
-  padding: 0.4rem;
-  margin-left: -1.6rem;
-  background: #fff;
-  box-shadow: 2px 2px 6px 3px #d9d7d7;
+	z-index: 1000;
+	position: fixed;
+	top: 0;
+	width: 100%;
+	padding: 0.4rem;
+	margin-left: -1.6rem;
+	background: #fff;
+	box-shadow: 2px 2px 6px 3px #d9d7d7;
 }
 
 #mainFooter {
-  z-index: 1000;
-  position: fixed;
-  //top: 41px;
-  bottom: 0;
-  width: 100%;
-  padding: 0.4rem 0.4rem 0.4rem 30px;
-  margin-left: -1.6rem;
-  background: #fff;
-  box-shadow: 2px -2px 6px 3px #d9d7d7;
-  display: none;
+	z-index: 1000;
+	position: fixed;
+	//top: 41px;
+	bottom: 0;
+	width: 100%;
+	padding: 0.4rem 0.4rem 0.4rem 30px;
+	margin-left: -1.6rem;
+	background: #fff;
+	box-shadow: 2px -2px 6px 3px #d9d7d7;
+	display: none;
 
-  &:hover {
-    opacity: 1;
-  }
+	&:hover {
+		opacity: 1;
+	}
 }
 
 #mainContent {
-  padding: 80px 0 60px 0;
+	padding: 80px 0 60px 0;
 }
 
 //========================================
 #rpList {
-    overflow-x: hidden;
+	overflow-x: hidden;
 
-  .box {
-    margin-bottom: 2.5rem;
-  }
-  
-  .line.freeze{
-    opacity: 0.5;
-  }
+	.box {
+		margin-bottom: 2.5rem;
+	}
 
-  .button.is-primary {
-    background-color: #04c6a9;
-  }
+	.line.freeze {
+		opacity: 0.5;
+	}
 
-  .options {
-    .button {
-      font-size: 0.92rem;
-      margin-right: 1px;
-    }
+	.button.is-primary {
+		background-color: #04c6a9;
+	}
 
-    .delBtn {
-      padding-left: 0;
-      padding-right: 0;
-    }
+	.options {
+		.button {
+			font-size: 0.92rem;
+			margin-right: 1px;
+		}
 
-    .tag.is-delete {
-      font-size: 0.94rem;
-      width: 1.7em;
-      background: transparent !important;
-    }
-  }
+		.delBtn {
+			padding-left: 0;
+			padding-right: 0;
+		}
 
+		.tag.is-delete {
+			font-size: 0.94rem;
+			width: 1.7em;
+			background: transparent !important;
+		}
+	}
 
-  .tag:not(body).is-medium {
-    font-size: 1rem;
-  }
+	.tag:not(body).is-medium {
+		font-size: 1rem;
+	}
 
-  .tag:not(body).is-large {
-    font-size: 1rem;
-  }
+	.tag:not(body).is-large {
+		font-size: 1rem;
+	}
 
-  // 选中状态
-  .tag:not(body).is-info {
-    //    background-color: #00d1b2;
-    //background-color: #1f8ef9;
-    background-color: #3899f7;
-    color: #fff;
-  }
+	// 选中状态
+	.tag:not(body).is-info {
+		//    background-color: #00d1b2;
+		//background-color: #1f8ef9;
+		background-color: #3899f7;
+		color: #fff;
+	}
 
-  .tags .tag {
-    margin-bottom: 0.2rem;
-  }
+	.tags .tag {
+		margin-bottom: 0.2rem;
+	}
 
-  .comment, .warning {
-    white-space: nowrap;
-    overflow: hidden;
-    //color: #026bdb;
-    color: #0270ee;
-    background: yellow;
-    color: black;
-    display: inline-block;
-    margin: 0.9em 0 0;
-    padding: 0.1em 0.5em;
-    font-weight: 500;
-    font-size: 1.1em;
-  }
+	.comment,
+	.warning {
+		white-space: nowrap;
+		overflow: hidden;
+		//color: #026bdb;
+		color: #0270ee;
+		background: yellow;
+		color: black;
+		display: inline-block;
+		margin: 0.9em 0 0;
+		padding: 0.1em 0.5em;
+		font-weight: 500;
+		font-size: 1.1em;
+	}
 
-  .comment {
-    background: #0270ee;
-    color: #fff;
-  }
+	.comment {
+		background: #0270ee;
+		color: #fff;
+	}
 
-  &.shrink {
-    .pre.text {
-      display: none;
-    }
-  }
+	&.shrink {
+		.pre.text {
+			display: none;
+		}
+	}
 
+	.box {
+		padding: 0.1rem;
+		color: #3c3c3c;
 
-  .box {
-    padding: 0.1rem;
-    color: #3c3c3c;
+		> header,
+		> .wrap {
+			padding: 0 1em;
+		}
 
-    > header, > .wrap {
-      padding: 0 1em;
-    }
+		> header {
+			color: #000;
+			background: yellow;
+			white-space: nowrap;
+			overflow: hidden;
+			border-radius: 6px 6px 0 0;
 
-    > header {
-      color: #000;
-      background: yellow;
-      white-space: nowrap;
-      overflow: hidden;
-      border-radius: 6px 6px 0 0;
+			h3 {
+				color: #000;
+			}
 
-      h3 {
-        color: #000;
-      }
+			&.role_0,
+			&.role_1,
+			&.role_2,
+			&.role_3 {
+			}
 
-      &.role_0, &.role_1, &.role_2, &.role_3 {
+			&.role_0 {
+				background: yellow;
 
-      }
+				h3 {
+					color: black;
+				}
+			}
 
-      &.role_0 {
-        background: yellow;
+			&.role_1 {
+				background: #df0404 !important;
+				background: #d62021 !important;
 
-        h3 {
-          color: black;
-        }
-      }
+				h3 {
+					color: #fff; // #0360d3  #0354d3
+				}
+			}
 
-      &.role_1 {
-        background: #df0404 !important;
-        background: #D62021 !important;
+			&.role_2 {
+				background: rgb(158, 0, 201);
 
-        h3 {
-          color: #fff; // #0360d3  #0354d3
-        }
-      }
+				h3 {
+					color: #fff;
+				}
+			}
 
-      &.role_2 {
-        background: rgb(158, 0, 201);
+			&.role_3 {
+				background: black;
 
-        h3 {
-          color: #fff;
-        }
-      }
+				h3 {
+					color: yellow;
+					font-size: 20px;
+					font-weight: 700;
 
-      &.role_3 {
-        background: black;
+					span {
+					}
+				}
+			}
 
-        h3 {
-          color: yellow;
-          font-size: 20px;
-          font-weight: 700;
+			&.role_31 {
+				background: black;
 
-          span {
-          }
+				h3 {
+					color: red;
+					font-size: 21px;
+					font-weight: 700;
+				}
+			}
 
-        }
-      }
+			&.role_4 {
+				background: #0e57f7 !important;
+				background: #1055ec !important;
 
-      &.role_31 {
-        background: black;
+				h3 {
+					color: white;
+				}
+			}
 
-        h3 {
-          color: red;
-          font-size: 21px;
-          font-weight: 700;
-        }
-      }
+			&.role_5 {
+				background: #00d1b2;
 
-      &.role_4 {
-        background: #0e57f7 !important;
-        background: #1055ec !important;
+				h3 {
+					color: #fff;
+				}
+			}
 
-        h3 {
-          color: white;
-        }
-      }
+			&.role_6,
+			&.role_61 {
+				background: #0275a3 !important;
+				//background: #394F78 !important;
 
-      &.role_5 {
-        background: #00d1b2;
+				h3 {
+					font-size: 18px;
+					font-weight: 500;
+					color: #fff; // #0360d3  #0354d3
+				}
+			}
 
-        h3 {
-          color: #fff;
-        }
-      }
+			&.role_61 {
+				background: #2c63ae !important;
 
-      &.role_6, &.role_61 {
-        background: #0275a3 !important;
-        //background: #394F78 !important;
+				h3 {
+					color: #fff; // #0360d3  #0354d3
+					font-size: 19px;
+				}
+			}
 
-        h3 {
-          font-size: 18px;
-          font-weight: 500;
-          color: #fff; // #0360d3  #0354d3
-        }
-      }
+			h2,
+			h3,
+			h5,
+			h6 {
+				padding: 0.3rem 0.1rem;
+				white-space: nowrap;
+				overflow: hidden;
+				font-weight: inherit;
+				font-size: 17px;
+				color: #000;
 
-      &.role_61 {
-        background: #2C63ae !important;
+				b {
+					display: inline-block;
+					padding-left: 3.6em;
+					font-size: 0.92em;
+					font-weight: inherit;
+				}
 
-        h3 {
-          color: #fff; // #0360d3  #0354d3
-          font-size: 19px;
-        }
-      }
+				.createTag {
+					float: right;
+					margin-top: 6px;
+					color: white;
+					font-size: 0.6em;
+				}
+			}
 
+			.caution {
+				//background: #fff;
+				//font-size: 20px !important;
+				font-size: 18px;
+				font-weight: 400;
+			}
+		}
 
-      h2, h3, h5, h6 {
-        padding: 0.3rem 0.1rem;
-        white-space: nowrap;
-        overflow: hidden;
-        font-weight: inherit;
-        font-size: 17px;
-        color: #000;
+		> .wrap {
+			padding: 0.75em 1em 0.15em 1em;
 
-        b {
-          display: inline-block;
-          padding-left: 3.6em;
-          font-size: 0.92em;
-          font-weight: inherit;
-        }
+			&.shrink {
+				display: none;
+			}
 
-        .createTag {
-          float: right;
-          margin-top: 6px;
-          color: white;
-          font-size: 0.6em;
-        }
-      }
+			.textarea {
+				border-color: #dfdfdf;
+				box-shadow: none;
+				font-size: 1.1rem;
+				color: #0270ee;
+				height: auto;
+				padding: 0.2rem 0.45rem;
+			}
+		}
+	}
 
-      .caution {
-        //background: #fff;
-        //font-size: 20px !important;
-        font-size: 18px;
-        font-weight: 400;
-      }
+	.pre.text {
+		//display: none;
+		//color: #026bdb;
+		padding: 0.7em 0.5em 0 0.5em;
+		color: #0270ee;
+		font-weight: 500;
+		font-size: 1.02rem;
+		line-height: 1.8;
 
-    }
+		&.shrink {
+			height: 4em;
+			overflow: hidden;
+		}
 
-    > .wrap {
-      padding: 0.75em 1em 0.15em 1em;
-
-      &.shrink {
-        display: none;
-      }
-
-      .textarea {
-        border-color: #dfdfdf;
-        box-shadow: none;
-        font-size: 1.1rem;
-        color: #0270ee;
-        height: auto;
-        padding: 0.2rem 0.45rem;
-      }
-    }
-  }
-
-
-  .pre.text {
-    //display: none;
-    //color: #026bdb;
-    padding: 0.7em 0.5em 0 0.5em;
-    color: #0270ee;
-    font-weight: 500;
-    font-size: 1.02rem;
-    line-height: 1.8;
-
-    &.shrink {
-      height: 4em;
-      overflow: hidden;
-    }
-
-    table {
-      td, th {
-        border: solid 1px #e3e3e3;
-        padding: 0.2rem 0.5rem;
-      }
-    }
-  }
-
-}
-
-#lineLinks{
-  position: sticky;
-  bottom:0;
-  z-index: 100;
-  background: rgba(0, 0, 0, .5);
-  //padding: 5px;
+		table {
+			td,
+			th {
+				border: solid 1px #e3e3e3;
+				padding: 0.2rem 0.5rem;
+			}
+		}
+	}
 }
 
 
+#rpSummary {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	z-index: 10000;
+	&.hide {
+		margin-top: -1000px;
+	}
+
+	.target {
+		background: rgba(0, 0, 0, 0.5);
+		padding: 10px;
+		// pointer-events: none;
+		// transition: opacity 0.3s;
+	}
+
+	.tags:not(:last-child) {
+		margin-bottom: 0.75rem;
+	}
+
+	.tag {
+		//font-size: 0.8rem;
+    &.is-info {
+        background: blue!important;
+    }
+    &.is-danger {
+        background: #dc143c!important;
+    }
+	}
+}
+
+#lineLinks {
+	position: sticky;
+	bottom: 0;
+	z-index: 100;
+	background: rgba(0, 0, 0, 0.5);
+	//padding: 5px;
+}
 
 #replay {
-  padding-bottom: 2em;
+	padding-bottom: 2em;
 
-  #backRpBtn {
-    opacity: 0.05;
+	#backRpBtn {
+		opacity: 0.05;
 
-    &:hover {
-      opacity: 1;
-    }
-  }
+		&:hover {
+			opacity: 1;
+		}
+	}
 }
 
 // 旧的replay布局在用，以后可以废弃
 .table_4 {
-  .tr {
-    padding: 6px 1px;
-    border-bottom: solid 1px #e7e7ea;
+	.tr {
+		padding: 6px 1px;
+		border-bottom: solid 1px #e7e7ea;
 
-    .td:first-child {
-      min-width: 11em;
-      text-align: right;
-      padding-right: 1em;
-    }
+		.td:first-child {
+			min-width: 11em;
+			text-align: right;
+			padding-right: 1em;
+		}
 
-    &:last-child {
-      border: none;
-    }
-  }
+		&:last-child {
+			border: none;
+		}
+	}
 }

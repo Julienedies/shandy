@@ -212,6 +212,8 @@
                                         <input class="input is-small" type="date" name="date" ic-form-field="date"
                                                ic-value="{{ rpForm.date || J_FORMAT_DATE2() }}" x-ic-change="onDateChange">
                                     </div>
+                                    
+                                    <!-- rp 表单提交 -->
                                     <div class="control">
                                         <button class="button is-primary is-small"
                                                 ic-form-submit="rp"
@@ -236,7 +238,31 @@
 
                 </div>
             </div>
+            
+            <!--市场复盘摘要 -->
+            <div id="rpSummary" ic-tpl="rpSummary">
+                <div class="target">
+                    <div class="tags">
+                        <span class="tag is-danger">市场整体状态</span>
+                        <span class="tag is-info" ic-for="i, v in model['大局观.市场整体状态']">{{ v }}</span>
+                        <span class="tag is-danger">市场风格偏好</span>
+                        <span class="tag is-info" ic-for="i, v in model['大局观.市场风格偏好']">{{ v }}</span>
+                    </div>                    
+                    <div class="tags">
+                        <span class="tag is-danger">市场主线</span>    
+                        <span class="tag is-info" ic-for="i, v in model['主线热点.主线热点分析']">{{ v }}</span> 
+                        <span class="tag is-info">{{ model['主线热点.备注'] }}</span>    
+                    </div>
+                    <div class="tags">
+                        <span class="tag is-danger">周期</span>
+                        <span class="tag is-info" ic-for="i, v in model['大局观.情绪周期']">{{ v }}</span>
+                        <span class="tag is-danger">节奏</span>
+                        <span class="tag is-info" ic-for="i, v in model['大局观.周期节奏']">{{ v }}</span>
+                    </div>       
+                </div>
+            </div>
 
+            <!-- 主线热点摘要 -->
             <div id="lineLinks" ic-tpl="lineLinks">
                 <div class="buttons is-centered" style="padding-top:8px;" ic-if="model.length">
                     <span class="button is-replay is-small" ic-for="i,v in model" ic-click="linkToLine:{{ v }}">{{ v }}</span>

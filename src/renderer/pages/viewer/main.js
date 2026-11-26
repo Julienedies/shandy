@@ -57,7 +57,7 @@ window.TAGS_FILTER = [
 ];
 
 
-alert('准备废弃，数据写入sql Db, 而不是viewer.json');
+alert('废弃使用，viewer2替代！废弃使用，viewer2替代废弃使用，viewer2替代');
 
 brick.services.reg("historyModel", historyModel);
 

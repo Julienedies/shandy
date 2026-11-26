@@ -63,7 +63,7 @@ brick.reg("rpListCtrl", function (scope) {
 	let $elm = this.$elm;
 	let $title = $("title");
 
-	let rpForm = {};
+	let rpForm = {}; // 存储rp 表单数据
 	let lines = [];
 
 	let isFilterLine = 0;
@@ -188,6 +188,12 @@ brick.reg("rpListCtrl", function (scope) {
 		let uniqueArr = [...new Set(arr)];
 		scope.render("lineLinks", { model: uniqueArr });
 	}
+	
+	//
+	function createRpSummary(val) {
+		console.log(val);
+		scope.render("rpSummary", { model: rpForm });
+	}
 
 	// 渲染rpList
 	function render() {
@@ -259,16 +265,18 @@ brick.reg("rpListCtrl", function (scope) {
 					setTimeout(() => {
 						goToRp(_setRpBefore);
 						_setRpBefore = null;
-					}, 790);
+					}, 900);
 				}
 			}
 		);
 
-		
+		// 渲染页面时，生成对应的大局观摘要和主线热点
 		if(filterByType === '复盘&计划'){
 			createLineLinks();
+			createRpSummary();
 		} else {
 			scope.render("lineLinks", { model: [] });
+			scope.render("rpSummary", { model: [] });
 		}
 		
 
@@ -599,17 +607,24 @@ brick.reg("rpListCtrl", function (scope) {
 
 	// ---------------------------------------------------------------------------------------
 
-	// 当rp 数据增删改
+	// 当rp item 数据增删改
 	scope.on("rp.change", function (e, data) {
+		console.log('rp.change callback');
 		setList(data);
 	});
 
 	$(document.body).on("dblclick", () => {
 		console.log("dblclick");
 		scope.toggleForm();
+	}).on('mouseenter', '#rpSummary', function (e) {
+  		// jQuery 帮你处理了不冒泡问题，委托下可用
+		let $th = $(this).addClass('hide');
+		setTimeout(() => {
+			$th.removeClass('hide');
+		}, 1000 * 9);
 	});
 
-	// 获取复盘表单数据的ajax回调函数
+	// 提交复盘表单数据的ajax回调函数  post  /stock/replay
 	scope.replay = {
 		before: function (fields) {
 			console.info("rpForm 提交前check =》", fields);
@@ -642,13 +657,14 @@ brick.reg("rpListCtrl", function (scope) {
 		if (filterByType === "复盘&计划") {
 			return true;
 		} else {
-			alert("必须在 切换到 复盘&计划 中，才能提交复盘数据，否则会损坏数据.");
+			alert("必须切换到 复盘&计划 选项中，才能提交复盘数据，否则会损坏数据.");
 			return false;
 		}
 	}
 
 	// 提交复盘表单
 	function submit() {
+		console.log('持续对Rp表单数据进行保存');
 		if (checkFrom()) {
 			$elm.find('#rpForm[ic-form="rp"]').icFormSubmit();
 		}
@@ -670,9 +686,14 @@ brick.reg("rpListCtrl", function (scope) {
 	// 根据复盘表单选项改变， 随时提交表单数据保存
 	$elm.on("ic-select.change", "[ic-select][ic-form-field]", function (e, msg) {
 		console.log("on ic-select.change, to submit();", msg);
-		submit();
+		submit();  // ajax post  /stock/replay 提交 表单数据
 		if (msg.name === "日内.资金方向") {
 			createLineLinks(msg.value);
+		}
+		if (/^(大局观|主线|日内)/.test(msg.name)){
+			setTimeout( function() {
+				createRpSummary();
+			}, 1000 * 2);
 		}
 		// let data = $elm.find('[ic-form="rp"]').icForm();
 		// let $th = $(this);
@@ -693,9 +714,6 @@ brick.reg("rpListCtrl", function (scope) {
 		$.post("/stock/rp", a).done((data) => {
 			setList(data);
 		});
-		/*        $.post('/stock/rp/move', data).done((data) => {
-                    setList(data);
-                });*/
 	});
 
 	scope.dragstart = function (e) {

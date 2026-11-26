@@ -198,7 +198,7 @@ a.tag, a.tag:hover {
 
 .is-up {
   //background: #ea5454;
-  background: #cf3434;
+  background: #cf3434!important;
   color: #fff;
 }
 
@@ -239,11 +239,17 @@ a.tag, a.tag:hover {
 .is-ice {
   color: #fff;
   background: #0f8668;
+  background-color: #1741cc;
 }
 
 .is-ice2 {
   color: #fff;
   background-color: #1b7655;
+}
+
+.is-ice3 {
+  color: #fff;
+  background: blue;;
 }
 
 // 诱多

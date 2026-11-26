@@ -112,7 +112,7 @@ export default function (scope) {
             data: JSON.stringify(imgObj)
         }).done((data) => {
             console.log('图片标签修改成功: ', data[0]);
-            // 这个废弃; 之前是为了处理图片标签修改后, 图片列表没有更新; 现在图片列表跟新放到viewer-close事件回调函数里处理
+            // 这个废弃; 之前是为了处理图片标签修改后, 图片列表没有更新; 现在图片列表更新放到viewer-close事件回调函数里处理
             //scope.emit('viewer-change', imgObj);
         }).fail((msg) => {
             console.error(msg);
